@@ -3,81 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GEMPUR SUMMIT // Obby Gunung</title>
+  <title>GEMPUR SUMMIT // Super Integrity Run</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0c1726;
-      --panel: rgba(15, 25, 42, 0.88);
-      --line: rgba(255, 255, 255, 0.14);
+      --panel: rgba(11, 20, 36, 0.86);
+      --line: rgba(255, 255, 255, 0.16);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
+      --yellow: #facc15;
       --accent: #38bdf8;
       --ok: #22c55e;
       --bad: #ef4444;
-      --warn: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100%;
       overflow: hidden;
       font-family: 'Outfit', system-ui, sans-serif;
       color: var(--text);
-      background: linear-gradient(180deg, #0b1930 0%, #163354 55%, #1d4d4f 100%);
+      background: #0b1930;
     }
+    #menuBgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
 
     .app {
       position: relative;
+      z-index: 1;
       height: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      padding: 0.6rem;
+      padding: 0.65rem;
       gap: 0.5rem;
     }
 
-    /* MAIN PAGE / AVATAR CUSTOMIZER */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--yellow);
+      color: #0b0b0d;
+      padding: 0.34rem 0.85rem;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.3);
+    }
+    .top-actions { display: flex; gap: 0.45rem; }
+    .ghost-btn {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--line);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.42rem 0.82rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+
+    /* MAIN PAGE */
     .menu-screen {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1.05fr;
-      gap: 0.9rem;
+      gap: 1rem;
       align-items: center;
       min-height: 0;
       overflow-y: auto;
-      padding: 0.4rem 0;
-    }
-    .brand-tag {
-      display: inline-block;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #061018;
-      background: #38bdf8;
-      padding: 0.28rem 0.75rem;
-      border-radius: 999px;
-      margin-bottom: 0.55rem;
-      font-weight: 700;
+      padding: 0.25rem 0;
     }
     .menu-left h1 {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
       line-height: 1.02;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.65);
       margin-bottom: 0.4rem;
     }
-    .menu-left p { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 0.9rem; }
+    .menu-left h1 span { color: var(--yellow); }
+    .menu-left p { color: #e2e8f0; font-size: 0.94rem; margin-bottom: 0.85rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
 
     .preview-box {
       position: relative;
-      height: 290px;
+      height: 270px;
       border-radius: 22px;
       overflow: hidden;
-      border: 2px solid rgba(255,255,255,0.16);
-      background: radial-gradient(circle at 50% 25%, #2a5f8f, #0f1e33 78%);
+      border: 2px solid rgba(250,204,21,0.45);
+      background: radial-gradient(circle at 50% 25%, rgba(56,189,248,0.28), rgba(9,18,34,0.88) 78%);
       box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
     #avatarCanvas { width: 100%; height: 100%; display: block; }
@@ -86,51 +113,52 @@
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(7, 13, 24, 0.78);
-      border: 1px solid var(--line);
-      padding: 0.28rem 0.9rem;
+      background: rgba(7, 13, 24, 0.82);
+      border: 1.5px solid var(--yellow);
+      color: var(--yellow);
+      padding: 0.24rem 0.9rem;
       border-radius: 999px;
       font-family: 'Fredoka', sans-serif;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .custom-card {
       background: var(--panel);
       backdrop-filter: blur(14px);
-      border: 1px solid var(--line);
+      border: 1.5px solid var(--line);
       border-radius: 22px;
       padding: 1.15rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+      gap: 0.8rem;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
     }
     .field label {
       display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--muted);
+      color: var(--yellow);
       margin-bottom: 0.35rem;
     }
     .text-in {
       width: 100%;
-      padding: 0.7rem 0.85rem;
+      padding: 0.72rem 0.9rem;
       border-radius: 12px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.07);
+      border: 1.5px solid var(--line);
+      background: rgba(255,255,255,0.08);
       color: var(--text);
       font-family: inherit;
       font-size: 0.96rem;
-      font-weight: 600;
+      font-weight: 700;
     }
     .swatches { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .sw {
       width: 34px; height: 34px;
       border-radius: 10px;
-      border: 2.5px solid rgba(255,255,255,0.2);
+      border: 2.5px solid rgba(255,255,255,0.22);
       cursor: pointer;
       transition: transform 0.14s ease, border-color 0.14s ease;
     }
@@ -139,33 +167,34 @@
     .acc-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
     .acc-btn {
       flex: 1;
-      min-width: 90px;
+      min-width: 88px;
       padding: 0.55rem 0.7rem;
       border-radius: 11px;
-      border: 1px solid var(--line);
+      border: 1.5px solid var(--line);
       background: rgba(255,255,255,0.06);
       color: var(--text);
       font-family: 'Fredoka', sans-serif;
       font-size: 0.84rem;
       cursor: pointer;
     }
-    .acc-btn.active { background: var(--accent); color: #061018; border-color: var(--accent); font-weight: 700; }
+    .acc-btn.active { background: var(--yellow); color: #0b0b0d; border-color: var(--yellow); font-weight: 700; }
 
     .play-btn {
       width: 100%;
-      padding: 0.9rem 1.2rem;
+      padding: 0.92rem 1.2rem;
       border: none;
       border-radius: 14px;
-      background: linear-gradient(135deg, #38bdf8, #4ade80);
+      background: linear-gradient(135deg, #facc15, #4ade80);
       color: #06121b;
       font-family: 'Fredoka', sans-serif;
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
-      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.32);
     }
-    .hint { font-size: 0.78rem; color: #94a3b8; line-height: 1.35; }
+    .play-btn:hover { transform: translateY(-2px); }
+    .hint { font-size: 0.78rem; color: #cbd5e1; line-height: 1.38; }
 
     /* GAME SCREEN */
     .game-screen {
@@ -181,26 +210,23 @@
       gap: 0.5rem;
       align-items: center;
       background: var(--panel);
-      border: 1px solid var(--line);
+      border: 1.5px solid var(--line);
       border-radius: 14px;
-      padding: 0.45rem 0.7rem;
+      padding: 0.45rem 0.75rem;
     }
-    .hp-wrap { display: flex; align-items: center; gap: 0.5rem; }
-    .hp-label { font-family: 'Fredoka', sans-serif; font-size: 0.82rem; font-weight: 700; min-width: 56px; }
-    .hp-bar { flex: 1; height: 12px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
-    .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #86efac); transition: width 0.12s ease; }
-    .mid-hud { text-align: center; font-family: 'Fredoka', sans-serif; font-size: 0.82rem; color: #bae6fd; }
-    .right-hud { display: flex; justify-content: flex-end; align-items: center; gap: 0.45rem; }
-    .ghost-btn {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid var(--line);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 0.35rem 0.7rem;
+    .hearts {
+      font-size: 1.25rem;
+      letter-spacing: 3px;
+      color: #fb7185;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.76rem;
-      cursor: pointer;
     }
+    .mid-hud {
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      color: var(--yellow);
+    }
+    .right-hud { display: flex; justify-content: flex-end; align-items: center; gap: 0.45rem; font-family: 'Fredoka', sans-serif; font-size: 0.86rem; }
 
     .stage-wrap {
       position: relative;
@@ -208,92 +234,145 @@
       min-height: 0;
       border-radius: 18px;
       overflow: hidden;
-      border: 2px solid rgba(255,255,255,0.15);
+      border: 2px solid rgba(250,204,21,0.35);
       background: #0d2238;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
     #gameCanvas { width: 100%; height: 100%; display: block; }
 
-    /* QUESTION BANNER */
-    .q-banner {
+    /* QUESTION MODAL */
+    .q-modal {
       position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(92%, 680px);
-      background: rgba(9, 17, 30, 0.92);
-      border: 1.5px solid #38bdf8;
-      border-radius: 14px;
-      padding: 0.6rem 0.9rem;
+      inset: 0;
+      background: rgba(6, 12, 24, 0.86);
+      backdrop-filter: blur(8px);
       display: none;
-      text-align: center;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 15;
     }
-    .q-banner.show { display: block; }
-    .q-banner small {
+    .q-modal.show { display: flex; }
+    .q-card {
+      width: 100%;
+      max-width: 580px;
+      background: #111c30;
+      border: 2px solid var(--yellow);
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .q-tag {
       display: inline-block;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.7rem;
+      font-size: 0.74rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #38bdf8;
-      margin-bottom: 0.15rem;
+      background: var(--yellow);
+      color: #0b0b0d;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
     }
-    .q-banner p { font-size: 0.88rem; font-weight: 700; line-height: 1.3; }
+    .q-card h3 { font-size: 1.04rem; line-height: 1.38; margin-bottom: 0.85rem; }
+    .q-opts { display: grid; gap: 0.5rem; }
+    .q-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .q-btn:hover { border-color: var(--yellow); }
+    .q-btn.ok { background: rgba(34,197,94,0.24); border-color: var(--ok); }
+    .q-btn.bad { background: rgba(239,68,68,0.24); border-color: var(--bad); }
+    .q-feedback {
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      background: rgba(255,255,255,0.06);
+      border-left: 4px solid var(--yellow);
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      display: none;
+    }
+    .q-feedback.show { display: block; }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(7, 13, 24, 0.84);
+      background: rgba(7, 13, 24, 0.86);
       backdrop-filter: blur(8px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 0.65rem;
+      gap: 0.7rem;
       padding: 1rem;
+      z-index: 20;
     }
     .overlay.show { display: flex; }
-    .overlay h2 { font-family: 'Fredoka', sans-serif; font-size: 2rem; }
-    .overlay p { color: #cbd5e1; max-width: 440px; font-size: 0.95rem; }
+    .overlay h2 { font-family: 'Fredoka', sans-serif; font-size: 2.2rem; color: var(--yellow); }
+    .overlay p { color: #e2e8f0; max-width: 440px; font-size: 0.96rem; }
+    .ov-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
 
     .controls {
       display: none;
       justify-content: space-between;
       align-items: center;
       user-select: none;
+      gap: 0.5rem;
     }
-    .pad { display: flex; gap: 0.45rem; }
+    .pad { display: flex; gap: 0.5rem; }
     .tbtn {
-      width: 58px; height: 58px;
-      border-radius: 16px;
+      width: 62px; height: 62px;
+      border-radius: 18px;
       background: var(--panel);
-      border: 1.5px solid var(--line);
+      border: 2px solid var(--line);
       color: var(--text);
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.88rem;
+      font-size: 0.95rem;
       font-weight: 700;
     }
-    .tbtn.jump { width: 78px; background: rgba(56,189,248,0.22); border-color: #38bdf8; }
+    .tbtn.jump { width: 90px; background: rgba(250,204,21,0.22); border-color: var(--yellow); color: var(--yellow); }
 
-    @media (max-width: 820px) {
+    @media (max-width: 900px) {
       .menu-screen { grid-template-columns: 1fr; align-items: start; }
       .preview-box { height: 210px; }
       .controls { display: flex; }
-      .mid-hud { font-size: 0.72rem; }
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .controls { display: flex; }
     }
   </style>
 </head>
 <body>
+  <canvas id="menuBgCanvas"></canvas>
+
   <div class="app">
+    <div class="topbar">
+      <div class="brand-pill">GEMPUR SUMMIT · 3 NYAWA</div>
+      <div class="top-actions">
+        <button class="ghost-btn" id="soundBtn" type="button">SFX: ON</button>
+        <button class="ghost-btn" id="backTopBtn" type="button" style="display:none;">← Backpage</button>
+      </div>
+    </div>
+
     <!-- MAIN PAGE -->
     <section class="menu-screen" id="menuScreen">
       <div class="menu-left">
-        <span class="brand-tag">GEMPUR SUMMIT · OBBY</span>
-        <h1>Daki Puncak Integriti</h1>
-        <p>Lompat titian, kutip item pemulihan HP, dan pilih platform jawapan yang betul di 5 stesen soalan. Salah jawapan akan jatuh &amp; kembali ke sini.</p>
+        <h1>Super <span>GEMPUR</span> Run</h1>
+        <p>Gaya platformer klasik yang lebih mencabar! Lompat blok halangan, elak musuh bergerak, kumpul syiling, dan jawab <strong>5 soalan GEMPUR Challenge 2.0</strong> untuk sampai ke Bendera Puncak.</p>
         <div class="preview-box">
-          <div class="preview-name" id="previewName">PENDaki</div>
+          <div class="preview-name" id="previewName">Pendaki</div>
           <canvas id="avatarCanvas"></canvas>
         </div>
       </div>
@@ -310,7 +389,7 @@
         </div>
 
         <div class="field">
-          <label>Warna Topi / Visor</label>
+          <label>Warna Topi</label>
           <div class="swatches" id="hatSwatches"></div>
         </div>
 
@@ -323,10 +402,10 @@
           </div>
         </div>
 
-        <button class="play-btn" id="startBtn" type="button">Mula Mendaki</button>
+        <button class="play-btn" id="startBtn" type="button">Mula Cabaran (3 ♥)</button>
         <div class="hint">
-          Keyboard: <strong>A/D</strong> atau <strong>←/→</strong> gerak · <strong>Space/W/↑</strong> lompat<br>
-          Controller: Stick / D-pad gerak · <strong>A / Cross</strong> lompat · Phone: butang sentuh bawah
+          Laptop: <strong>A/D</strong> atau <strong>←/→</strong> gerak · <strong>Space/W/↑</strong> lompat<br>
+          Controller: Stick/D-pad + <strong>A / Cross</strong> · iPad/Tablet/Phone: butang sentuh bawah
         </div>
       </div>
     </section>
@@ -334,28 +413,34 @@
     <!-- GAME SCREEN -->
     <section class="game-screen" id="gameScreen">
       <div class="hud">
-        <div class="hp-wrap">
-          <span class="hp-label" id="hpTxt">HP 100</span>
-          <div class="hp-bar"><div class="hp-fill" id="hpFill"></div></div>
-        </div>
-        <div class="mid-hud" id="stageTxt">Stesen 0/5 · 0m</div>
+        <div class="hearts" id="heartsTxt">♥♥♥</div>
+        <div class="mid-hud" id="stageTxt">Kuiz 0/5</div>
         <div class="right-hud">
-          <button class="ghost-btn" id="menuBtn" type="button">Main Page</button>
+          <span id="coinTxt">Syiling: 0</span>
         </div>
       </div>
 
       <div class="stage-wrap">
         <canvas id="gameCanvas"></canvas>
 
-        <div class="q-banner" id="qBanner">
-          <small id="qTag">Stesen Soalan 1/5</small>
-          <p id="qText"></p>
+        <!-- Quiz Modal -->
+        <div class="q-modal" id="qModal">
+          <div class="q-card">
+            <span class="q-tag" id="qTag">GEMPUR CHALLENGE 2.0 · 1/5</span>
+            <h3 id="qText"></h3>
+            <div class="q-opts" id="qOpts"></div>
+            <div class="q-feedback" id="qFeedback"></div>
+          </div>
         </div>
 
+        <!-- Win / Game Over Overlay -->
         <div class="overlay" id="overlay">
           <h2 id="ovTitle">Tamat</h2>
           <p id="ovSub"></p>
-          <button class="play-btn" style="max-width:260px;" id="ovBtn" type="button">Kembali ke Main Page</button>
+          <div class="ov-actions">
+            <button class="play-btn" style="width:auto;padding:0.75rem 1.4rem;" id="retryBtn" type="button">Main Semula</button>
+            <button class="ghost-btn" id="ovMenuBtn" type="button">Kembali ke Main Page</button>
+          </div>
         </div>
       </div>
 
@@ -372,66 +457,103 @@
   </div>
 
   <script>
-    const SHIRTS = ['#38bdf8', '#fb7185', '#34d399', '#fbbf24', '#a78bfa', '#f97316'];
-    const HATS   = ['#1e293b', '#ef4444', '#0ea5e9', '#10b981', '#eab308', '#ec4899'];
+    const SHIRTS = ['#ef4444', '#38bdf8', '#22c55e', '#facc15', '#a78bfa', '#f97316'];
+    const HATS   = ['#dc2626', '#1e293b', '#0ea5e9', '#10b981', '#eab308', '#ec4899'];
 
     const QUESTIONS = [
       {
-        q: 'Rakan mengajak melompat pagar untuk pulang awal sebelum waktu tamat. Apa tindakan terbaik?',
+        q: 'Kamu menjumpai sebuah dompet di dalam kelas tanpa mengetahui pemiliknya. Apakah tindakan paling wajar?',
         opts: [
-          { t: 'Tolak & kekal ikut peraturan sekolah', ok: true },
-          { t: 'Ikut sebab takut digelar penakut', ok: false }
-        ]
+          'A. Menyimpan dompet tersebut.',
+          'B. Menyerahkannya kepada guru.',
+          'C. Mengambil wang di dalamnya.',
+          'D. Meninggalkannya di tempat asal.'
+        ],
+        ans: 1,
+        why: 'Menyerahkan barang yang dijumpai kepada guru membantu memastikan barang tersebut dapat dikembalikan kepada pemiliknya.'
       },
       {
-        q: 'Anda menerima mesej fitnah tentang seorang pelajar dalam kumpulan WhatsApp kelas.',
+        q: 'Kamu melihat seorang individu yang tidak dikenali cuba memasuki bilik stor sekolah tanpa kebenaran. Apakah tindakan terbaik?',
         opts: [
-          { t: 'Jangan sebarkan & lapor kepada guru', ok: true },
-          { t: 'Terus kongsi ke kumpulan lain', ok: false }
-        ]
+          'A. Mengikut individu tersebut.',
+          'B. Menegurnya secara agresif.',
+          'C. Segera memaklumkan kepada guru.',
+          'D. Menyebarkan gambar individu itu.'
+        ],
+        ans: 2,
+        why: 'Memaklumkan perkara mencurigakan kepada guru membolehkan pihak sekolah menjalankan pemeriksaan dan mengambil tindakan sewajarnya.'
       },
       {
-        q: 'Kumpulan projek anda mahu menyalin terus kerja daripada internet tanpa kredit.',
+        q: 'Mengapakah murid perlu melaporkan aktiviti mencurigakan di sekolah?',
         opts: [
-          { t: 'Cadangkan tulis semula & rujuk sumber', ok: true },
-          { t: 'Salin penuh supaya cepat siap', ok: false }
-        ]
+          'A. Untuk menghukum individu sendiri.',
+          'B. Untuk mengelakkan penyebaran khabar angin.',
+          'C. Untuk mendapatkan perhatian rakan.',
+          'D. Untuk membolehkan tindakan pencegahan diambil.'
+        ],
+        ans: 3,
+        why: 'Laporan awal membantu pihak sekolah mengambil langkah pencegahan sebelum perkara lebih buruk berlaku.'
       },
       {
-        q: 'Anda ternampak seseorang membuang sampah ke dalam saliran sekolah.',
+        q: 'Rakan kamu mengajak kamu mengambil barang milik murid lain tanpa kebenaran. Apakah tindakan yang menunjukkan integriti?',
         opts: [
-          { t: 'Tegur dengan sopan atau maklumkan pengawas', ok: true },
-          { t: 'Buat tak nampak & tambah sampah', ok: false }
-        ]
+          'A. Menolak ajakan tersebut.',
+          'B. Mengikut ajakan kerana takut.',
+          'C. Membantu menyembunyikan barang.',
+          'D. Mendiamkan diri dan membiarkan kejadian.'
+        ],
+        ans: 0,
+        why: 'Menolak ajakan mencuri menunjukkan keberanian dan integriti diri.'
       },
       {
-        q: 'Rakan meminta anda meniru jawapan semasa ujian kerana dia tidak sempat mengulang kaji.',
+        q: 'Apakah maklumat yang paling penting untuk dimasukkan dalam laporan kejadian mencurigakan?',
         opts: [
-          { t: 'Tolak dengan baik & bantu dia selepas ujian', ok: true },
-          { t: 'Bagi tengok kertas supaya sama lulus', ok: false }
-        ]
+          'A. Pendapat tentang personaliti individu.',
+          'B. Maklumat kejadian, lokasi dan masa.',
+          'C. Cerita yang didengar daripada ramai orang.',
+          'D. Andaian tentang niat individu.'
+        ],
+        ans: 1,
+        why: 'Fakta tepat seperti apa yang berlaku, lokasi, dan masa memudahkan tindakan susulan.'
       }
     ];
 
-    const STORE_KEY = 'gempur_summit_avatar_v1';
+    const STORE_KEY = 'gempur_summit_mario_v2';
     const profile = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
       name: 'Pendaki', shirt: SHIRTS[0], hat: HATS[0], acc: 'scarf'
     };
 
     const $ = id => document.getElementById(id);
     const menuScreen = $('menuScreen'), gameScreen = $('gameScreen');
-    const qBanner = $('qBanner'), overlay = $('overlay');
+    const backTopBtn = $('backTopBtn'), overlay = $('overlay'), qModal = $('qModal');
+    const bgCanvas = $('menuBgCanvas'), bgCtx = bgCanvas.getContext('2d');
     const avCanvas = $('avatarCanvas'), avCtx = avCanvas.getContext('2d');
     const gCanvas = $('gameCanvas'), ctx = gCanvas.getContext('2d');
+
+    let soundOn = true, audioCtx = null;
+    function beep(freq, dur, type = 'triangle', vol = 0.06) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    $('soundBtn').onclick = () => {
+      soundOn = !soundOn;
+      $('soundBtn').textContent = 'SFX: ' + (soundOn ? 'ON' : 'OFF');
+    };
 
     function saveProfile() {
       localStorage.setItem(STORE_KEY, JSON.stringify(profile));
       $('previewName').textContent = profile.name || 'Pendaki';
     }
 
-    function buildSwatches(containerId, list, key) {
-      const box = $(containerId);
-      box.innerHTML = '';
+    function buildSwatches(id, list, key) {
+      const box = $(id); box.innerHTML = '';
       list.forEach(c => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -441,7 +563,7 @@
           profile[key] = c;
           box.querySelectorAll('.sw').forEach(x => x.classList.remove('active'));
           b.classList.add('active');
-          saveProfile();
+          saveProfile(); beep(520, 0.05, 'sine', 0.04);
         };
         box.appendChild(b);
       });
@@ -454,103 +576,122 @@
     });
     buildSwatches('shirtSwatches', SHIRTS, 'shirt');
     buildSwatches('hatSwatches', HATS, 'hat');
-
     document.querySelectorAll('#accRow .acc-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.acc === profile.acc);
       btn.onclick = () => {
         profile.acc = btn.dataset.acc;
         document.querySelectorAll('#accRow .acc-btn').forEach(x => x.classList.remove('active'));
         btn.classList.add('active');
-        saveProfile();
+        saveProfile(); beep(600, 0.05, 'sine', 0.04);
       };
     });
     saveProfile();
 
-    // Blocky Roblox-inspired avatar renderer
-    function drawAvatar(c, x, y, facing, t, walking, scale = 1, p = profile) {
+    // Interactive Retro Character Renderer (Mario / POW inspired)
+    function drawHero(c, x, y, facing, t, walking, scale = 1, p = profile, invuln = 0) {
       c.save();
       c.translate(x, y);
+      if (invuln > 0 && Math.floor(invuln * 16) % 2 === 0) c.globalAlpha = 0.45;
       c.scale(facing * scale, scale);
-      const swing = walking ? Math.sin(t * 10) * 10 : 0;
-      const bob = walking ? Math.abs(Math.cos(t * 10)) * 3 : Math.sin(t * 2.5) * 1.5;
+      const swing = walking ? Math.sin(t * 14) * 9 : 0;
+      const bob = walking ? Math.abs(Math.cos(t * 14)) * 3 : Math.sin(t * 3) * 1.2;
 
-      // Shadow
       c.fillStyle = 'rgba(0,0,0,0.32)';
-      c.beginPath(); c.ellipse(0, 2, 18, 5, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(0, 2, 16, 4.5, 0, 0, Math.PI * 2); c.fill();
 
-      // Backpack
       if (p.acc === 'bag') {
         c.fillStyle = '#475569';
-        c.strokeStyle = '#0f172a';
-        c.lineWidth = 2;
-        c.beginPath(); c.roundRect(-20, -48 - bob, 11, 24, 4); c.fill(); c.stroke();
+        c.beginPath(); c.roundRect(-19, -42 - bob, 10, 22, 4); c.fill();
       }
 
-      // Legs
-      c.fillStyle = '#1e293b';
-      c.fillRect(-10 - swing * 0.4, -22 - bob, 9, 22);
-      c.fillRect(1 + swing * 0.4, -22 - bob, 9, 22);
+      // Boots / legs
+      c.fillStyle = '#451a03';
+      c.fillRect(-10 - swing * 0.4, -10 - bob, 10, 10);
+      c.fillRect(1 + swing * 0.4, -10 - bob, 10, 10);
+      c.fillStyle = '#1d4ed8';
+      c.fillRect(-9 - swing * 0.35, -24 - bob, 8, 15);
+      c.fillRect(1 + swing * 0.35, -24 - bob, 8, 15);
 
-      // Torso (blocky shirt)
+      // Shirt torso
       c.fillStyle = p.shirt;
-      c.strokeStyle = '#0f172a';
-      c.lineWidth = 2;
-      c.beginPath(); c.roundRect(-13, -50 - bob, 26, 29, 4); c.fill(); c.stroke();
+      c.beginPath(); c.roundRect(-12, -44 - bob, 24, 22, 5); c.fill();
 
-      // Scarf
       if (p.acc === 'scarf') {
         c.fillStyle = '#facc15';
-        c.fillRect(-14, -52 - bob, 28, 7);
-        c.fillRect(-18, -46 - bob, 8, 13);
+        c.fillRect(-13, -45 - bob, 26, 6);
+        c.fillRect(-17, -40 - bob, 7, 12);
       }
 
-      // Arms
-      c.fillStyle = '#fde68a';
-      c.fillRect(-19, -48 - bob + swing * 0.35, 6, 20);
-      c.fillRect(13, -48 - bob - swing * 0.35, 6, 20);
-
       // Head
-      c.fillStyle = '#fde68a';
-      c.strokeStyle = '#0f172a';
-      c.lineWidth = 2;
-      c.beginPath(); c.roundRect(-11, -74 - bob, 22, 22, 5); c.fill(); c.stroke();
-
-      // Face
+      c.fillStyle = '#fed7aa';
+      c.beginPath(); c.roundRect(-11, -66 - bob, 22, 22, 7); c.fill();
       c.fillStyle = '#0f172a';
-      c.fillRect(-5, -65 - bob, 3, 4);
-      c.fillRect(4, -65 - bob, 3, 4);
-      c.fillRect(-3, -58 - bob, 8, 2.2);
+      c.fillRect(3, -58 - bob, 3.5, 4.5);
 
-      // Cap / Hat
+      // Cap
       c.fillStyle = p.hat;
-      c.beginPath(); c.roundRect(-12, -79 - bob, 24, 9, 3); c.fill();
-      c.fillRect(-2, -73 - bob, 16, 4);
-
+      c.beginPath(); c.roundRect(-12, -73 - bob, 24, 10, 4); c.fill();
+      c.fillRect(2, -67 - bob, 14, 4);
       c.restore();
     }
 
-    let menuT = 0;
-    function loopMenuAvatar() {
-      menuT += 0.016;
+    // Animated Menu Background (Interactive Clouds & Parallax Hills)
+    let pointerX = 0, menuClock = 0;
+    window.addEventListener('pointermove', e => {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 40;
+    });
+    function drawMenuBg() {
+      menuClock += 0.016;
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      const w = bgCanvas.width, h = bgCanvas.height;
+
+      const sky = bgCtx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#0f2f5f');
+      sky.addColorStop(0.55, '#1d5ea8');
+      sky.addColorStop(1, '#38bdf8');
+      bgCtx.fillStyle = sky;
+      bgCtx.fillRect(0, 0, w, h);
+
+      // Moving clouds
+      bgCtx.fillStyle = 'rgba(255,255,255,0.28)';
+      for (let i = 0; i < 6; i++) {
+        const cx = ((i * 260 + menuClock * (14 + i * 2) - pointerX * 0.4) % (w + 260)) - 120;
+        const cy = 70 + (i % 3) * 62;
+        bgCtx.beginPath();
+        bgCtx.arc(cx, cy, 28, 0, Math.PI * 2);
+        bgCtx.arc(cx + 26, cy - 10, 34, 0, Math.PI * 2);
+        bgCtx.arc(cx + 58, cy, 26, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      // Parallax hills
+      bgCtx.fillStyle = '#15803d';
+      bgCtx.beginPath();
+      bgCtx.moveTo(0, h);
+      for (let x = -100; x <= w + 200; x += 220) {
+        bgCtx.quadraticCurveTo(x + 110 - pointerX * 0.7, h - 190, x + 220 - pointerX * 0.7, h - 45);
+      }
+      bgCtx.lineTo(w, h);
+      bgCtx.fill();
+
+      bgCtx.fillStyle = '#14532d';
+      bgCtx.fillRect(0, h - 45, w, 45);
+
       if (menuScreen.style.display !== 'none') {
         const r = avCanvas.parentElement.getBoundingClientRect();
         avCanvas.width = Math.max(200, r.width);
         avCanvas.height = Math.max(150, r.height);
         avCtx.clearRect(0, 0, avCanvas.width, avCanvas.height);
-
-        // Mountain pedestal
-        avCtx.fillStyle = '#14532d';
-        avCtx.beginPath();
-        avCtx.ellipse(avCanvas.width / 2, avCanvas.height - 34, 72, 16, 0, 0, Math.PI * 2);
-        avCtx.fill();
-
-        drawAvatar(avCtx, avCanvas.width / 2, avCanvas.height - 36, 1, menuT, false, 1.55);
+        avCtx.fillStyle = '#b45309';
+        avCtx.fillRect(avCanvas.width / 2 - 70, avCanvas.height - 34, 140, 18);
+        drawHero(avCtx, avCanvas.width / 2, avCanvas.height - 34, 1, menuClock, true, 1.5);
       }
-      requestAnimationFrame(loopMenuAvatar);
+      requestAnimationFrame(drawMenuBg);
     }
-    requestAnimationFrame(loopMenuAvatar);
+    requestAnimationFrame(drawMenuBg);
 
-    // Input handling (Keyboard + Touch + Gamepad)
+    // Controls (Keyboard + Touch + Gamepad)
     const inp = { left: false, right: false, jump: false };
     window.addEventListener('keydown', e => {
       const k = e.key.toLowerCase();
@@ -584,117 +725,152 @@
       if (gp.buttons[0] && gp.buttons[0].pressed) inp.jump = true;
     }
 
-    // World Builder: mix of bridges, moving platforms, heal pickups & 5 question gates
-    let platforms = [], pickups = [], texts = [];
-    let player, camX = 0, camY = 0, running = false, raf = null, lastTime = 0;
-    let clearedQ = 0, activeGate = -1, summitX = 0;
+    // World State
+    let platforms = [], enemies = [], coins = [], qBlocks = [], texts = [];
+    let player, camX = 0, running = false, paused = false, raf = null, lastTime = 0;
+    let lives = 3, score = 0, qDone = 0, finishX = 0, worldClock = 0;
 
-    function buildWorld() {
-      platforms = []; pickups = []; texts = [];
-      clearedQ = 0; activeGate = -1;
+    function buildLevel() {
+      platforms = []; enemies = []; coins = []; qBlocks = []; texts = [];
+      lives = 3; score = 0; qDone = 0;
 
-      let x = 0, y = 420;
-      // Start base
-      platforms.push({ x: -80, y, w: 280, h: 36, type: 'normal', cp: true });
-      x = 220;
-
-      // Helper: bridge / stepping stones (no question)
-      const addBridge = (steps, dy = -34) => {
-        for (let i = 0; i < steps; i++) {
-          y += dy;
-          const moving = (i === 1 && steps >= 3);
-          platforms.push({
-            x: x + 46, y, w: 118, h: 22, type: moving ? 'moving' : 'wood',
-            baseX: x + 46, moveAmp: moving ? 44 : 0, moveT: Math.random() * 6
-          });
-          if (i === steps - 1) {
-            pickups.push({ x: x + 104, y: y - 28, taken: false, label: '+30 HP' });
-          }
-          x += 172;
-        }
-      };
+      const groundY = 400;
+      let x = -40;
+      // Starting solid ground
+      platforms.push({ x, y: groundY, w: 320, h: 90, type: 'ground' });
+      x += 340;
 
       QUESTIONS.forEach((item, idx) => {
-        // Non-question titian before each question gate
-        addBridge(idx === 0 ? 2 : 3, idx % 2 === 0 ? -28 : -36);
+        // Section 1: stepping bricks + moving bridge (harder Super Mario style)
+        platforms.push({ x: x + 20, y: groundY - 40, w: 110, h: 24, type: 'brick' });
+        coins.push({ x: x + 75, y: groundY - 76, got: false });
 
-        // Checkpoint ledge
-        platforms.push({ x: x + 24, y, w: 150, h: 28, type: 'cp', cp: true, qIdx: idx });
-        x += 186;
-
-        // 2 Answer platforms (A top/first, B slightly forward)
-        const order = Math.random() < 0.5 ? [0, 1] : [1, 0];
-        const optA = item.opts[order[0]];
-        const optB = item.opts[order[1]];
-
+        const mvX = x + 170;
         platforms.push({
-          x: x + 26, y: y - 56, w: 175, h: 26,
-          type: optA.ok ? 'q_ok' : 'q_bad', qIdx: idx, label: 'A: ' + optA.t.slice(0, 22) + '…', fallen: false, vy: 0
+          x: mvX, y: groundY - 75, w: 120, h: 22, type: 'moving',
+          baseX: mvX, amp: 38, t: idx * 1.1
         });
-        platforms.push({
-          x: x + 26, y: y + 48, w: 175, h: 26,
-          type: optB.ok ? 'q_ok' : 'q_bad', qIdx: idx, label: 'B: ' + optB.t.slice(0, 22) + '…', fallen: false, vy: 0
-        });
+        coins.push({ x: mvX + 60, y: groundY - 115, got: false });
 
-        x += 230;
-        // Landing safe ledge after gate
-        platforms.push({ x: x + 12, y: y - 10, w: 155, h: 28, type: 'cp', cp: true, afterQ: idx });
-        if (idx % 2 === 1) {
-          pickups.push({ x: x + 90, y: y - 38, taken: false, label: '+30 HP' });
-        }
-        x += 178;
+        x += 340;
+
+        // Section 2: main ledge with patrolling enemy + Question Block (?)
+        const ledgeW = 340;
+        platforms.push({ x, y: groundY, w: ledgeW, h: 90, type: 'ground', cp: true });
+        enemies.push({
+          x: x + 110, y: groundY, minX: x + 40, maxX: x + ledgeW - 40,
+          vx: (idx % 2 === 0 ? 1 : -1) * (88 + idx * 12)
+        });
+        qBlocks.push({
+          x: x + ledgeW / 2 - 22, y: groundY - 108, w: 44, h: 44,
+          idx, done: false
+        });
+        coins.push({ x: x + 65, y: groundY - 42, got: false });
+        coins.push({ x: x + ledgeW - 65, y: groundY - 42, got: false });
+
+        x += ledgeW + 95;
       });
 
-      // Summit peak
-      y -= 42;
-      summitX = x + 120;
-      platforms.push({ x: x + 20, y, w: 300, h: 42, type: 'summit' });
+      // Final Flag / Finish Summit
+      finishX = x + 150;
+      platforms.push({ x, y: groundY - 24, w: 320, h: 114, type: 'finish' });
 
       player = {
-        x: 60, y: 420, vx: 0, vy: 0, w: 28, h: 60,
-        facing: 1, hp: 100, maxHp: 100, grounded: false,
-        cpX: 60, cpY: 420, peakY: 420, fallStartY: 420, falling: false, animT: 0
+        x: 70, y: groundY, vx: 0, vy: 0, facing: 1,
+        grounded: false, cpX: 70, cpY: groundY, invuln: 0, animT: 0
       };
-      camX = 0; camY = 0;
+      camX = 0;
+      updateHud();
     }
 
     function updateHud() {
-      const pct = Math.max(0, player.hp / player.maxHp * 100);
-      $('hpTxt').textContent = `HP ${Math.round(player.hp)}`;
-      $('hpFill').style.width = pct + '%';
-      $('hpFill').style.background = pct > 50 ? 'linear-gradient(90deg,#22c55e,#86efac)' : pct > 25 ? '#f59e0b' : '#ef4444';
-      const alt = Math.max(0, Math.round((420 - player.y) * 0.6));
-      $('stageTxt').textContent = `Stesen ${clearedQ}/5 · ${alt}m`;
+      $('heartsTxt').textContent = '♥'.repeat(lives) + '♡'.repeat(Math.max(0, 3 - lives));
+      $('stageTxt').textContent = `Kuiz ${qDone}/5`;
+      $('coinTxt').textContent = `Syiling: ${score}`;
     }
 
-    function returnToMenuWithMsg(title, sub) {
-      running = false;
-      $('ovTitle').textContent = title;
-      $('ovSub').textContent = sub;
-      $('ovBtn').textContent = 'Kembali ke Main Page';
+    function endGame(win, msg) {
+      running = false; paused = false;
+      $('ovTitle').textContent = win ? 'TAHNIAH! PUNCAK DICAPAI' : 'GAME OVER';
+      $('ovSub').textContent = msg;
       overlay.classList.add('show');
+    }
+
+    function loseLife(reason) {
+      if (player.invuln > 0) return;
+      lives = Math.max(0, lives - 1);
+      player.invuln = 1.6;
+      beep(140, 0.25, 'sawtooth', 0.08);
+      texts.push({ x: player.x, y: player.y - 84, txt: '-1 ♥', color: '#fb7185', life: 1.0 });
+      updateHud();
+      if (lives <= 0) {
+        endGame(false, `${reason} 3 nyawa telah habis. Markah akhir: ${score} syiling.`);
+      } else {
+        player.x = player.cpX;
+        player.y = player.cpY - 12;
+        player.vx = 0; player.vy = 0;
+      }
+    }
+
+    function openQuestion(qb) {
+      paused = true;
+      const item = QUESTIONS[qb.idx];
+      $('qTag').textContent = `GEMPUR CHALLENGE 2.0 · SOALAN ${qb.idx + 1}/5`;
+      $('qText').textContent = item.q;
+      const optsBox = $('qOpts'); optsBox.innerHTML = '';
+      const fb = $('qFeedback'); fb.classList.remove('show'); fb.textContent = '';
+
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'q-btn'; b.textContent = opt;
+        b.onclick = () => {
+          optsBox.querySelectorAll('button').forEach(x => x.disabled = true);
+          const ok = i === item.ans;
+          b.classList.add(ok ? 'ok' : 'bad');
+          fb.textContent = ok ? `Betul! ${item.why}` : `Kurang tepat (-1 ♥). ${item.why}`;
+          fb.classList.add('show');
+          beep(ok ? 720 : 170, 0.18, 'triangle', 0.08);
+
+          qb.done = true;
+          qDone++;
+          if (ok) score += 100;
+          else lives = Math.max(0, lives - 1);
+          updateHud();
+
+          setTimeout(() => {
+            qModal.classList.remove('show');
+            paused = false;
+            if (lives <= 0) {
+              endGame(false, `3 nyawa habis selepas soalan salah. Markah akhir: ${score} syiling.`);
+            }
+          }, 1500);
+        };
+        optsBox.appendChild(b);
+      });
+      qModal.classList.add('show');
     }
 
     function startGame() {
       saveProfile();
       menuScreen.style.display = 'none';
       gameScreen.style.display = 'flex';
+      backTopBtn.style.display = 'inline-block';
       overlay.classList.remove('show');
-      qBanner.classList.remove('show');
+      qModal.classList.remove('show');
       resize();
-      buildWorld();
-      updateHud();
-      running = true;
+      buildLevel();
+      running = true; paused = false;
       lastTime = performance.now();
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(loop);
     }
 
     function backToMenu() {
-      running = false;
+      running = false; paused = false;
       cancelAnimationFrame(raf);
       gameScreen.style.display = 'none';
       menuScreen.style.display = 'grid';
+      backTopBtn.style.display = 'none';
     }
 
     let W = 900, H = 480;
@@ -711,224 +887,151 @@
       const dt = Math.min(0.033, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (running) {
+      if (running && !paused) {
+        worldClock += dt;
         pollPad();
         player.animT += dt;
+        player.invuln = Math.max(0, player.invuln - dt);
 
-        // Moving platforms
         platforms.forEach(pl => {
           if (pl.type === 'moving') {
-            pl.moveT += dt * 1.4;
-            pl.x = pl.baseX + Math.sin(pl.moveT) * pl.moveAmp;
-          }
-          if (pl.fallen) {
-            pl.vy += 680 * dt;
-            pl.y += pl.vy * dt;
+            pl.t += dt * 1.6;
+            pl.x = pl.baseX + Math.sin(pl.t) * pl.amp;
           }
         });
 
         const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
-        if (dir !== 0) { player.facing = dir; player.vx = dir * 270; }
+        if (dir !== 0) { player.facing = dir; player.vx = dir * 285; }
         else player.vx *= 0.78;
 
         if (inp.jump && player.grounded) {
-          player.vy = -520;
+          player.vy = -565;
           player.grounded = false;
-          player.fallStartY = player.y;
           inp.jump = false;
+          beep(410, 0.08, 'sine', 0.045);
         }
 
         const prevY = player.y;
-        player.vy += 1220 * dt;
+        player.vy += 1320 * dt;
         player.x += player.vx * dt;
         player.y += player.vy * dt;
-
-        if (!player.grounded && player.vy > 0 && player.y < player.fallStartY) {
-          player.fallStartY = player.y;
-        }
-
         player.grounded = false;
-        let currentQ = -1;
 
         for (const pl of platforms) {
-          if (pl.fallen) continue;
-          const withinX = player.x + 12 > pl.x && player.x - 12 < pl.x + pl.w;
-          const landed = prevY <= pl.y + 8 && player.y >= pl.y && player.vy >= 0;
-          if (withinX && landed) {
-            const fallDist = player.y - player.fallStartY;
-            player.y = pl.y;
-            player.vy = 0;
-            player.grounded = true;
-
-            // Fall damage based on drop height
-            if (fallDist > 165) {
-              const dmg = Math.min(45, Math.round((fallDist - 150) * 0.2));
-              player.hp = Math.max(0, player.hp - dmg);
-              texts.push({ x: player.x, y: player.y - 78, txt: `-${dmg} HP`, color: '#fca5a5', life: 0.9 });
-            }
-            player.fallStartY = player.y;
-
-            if (pl.cp) {
-              player.cpX = pl.x + pl.w / 2;
-              player.cpY = pl.y;
-              if (typeof pl.qIdx === 'number') currentQ = pl.qIdx;
-              if (typeof pl.afterQ === 'number' && pl.afterQ + 1 > clearedQ) clearedQ = pl.afterQ + 1;
-            }
-            if (pl.type === 'q_ok') {
-              if (pl.qIdx + 1 > clearedQ) clearedQ = pl.qIdx + 1;
-            }
-            if (pl.type === 'q_bad') {
-              pl.fallen = true;
-              pl.vy = 120;
-              qBanner.classList.remove('show');
-              returnToMenuWithMsg('Jawapan Kurang Tepat!', 'Platform runtuh dan anda terjatuh. Cuba lagi dari Main Page.');
-            }
-            if (pl.type === 'summit') {
-              qBanner.classList.remove('show');
-              returnToMenuWithMsg('Tahniah! Puncak Dicapai', `${profile.name} berjaya menakluki Gunung Integriti dengan baki HP ${Math.round(player.hp)}.`);
+          const hitX = player.x + 12 > pl.x && player.x - 12 < pl.x + pl.w;
+          const hitY = prevY <= pl.y + 10 && player.y >= pl.y && player.vy >= 0;
+          if (hitX && hitY) {
+            player.y = pl.y; player.vy = 0; player.grounded = true;
+            if (pl.cp) { player.cpX = pl.x + 40; player.cpY = pl.y; }
+            if (pl.type === 'finish' && player.x >= finishX - 24) {
+              endGame(true, `${profile.name} berjaya menamatkan cabaran! Kuiz dijawab: ${qDone}/5 · Syiling: ${score} · Baki nyawa: ${lives}/3.`);
             }
           }
         }
 
-        // Check question banner
-        if (currentQ !== -1) {
-          activeGate = currentQ;
-          $('qTag').textContent = `Stesen Soalan ${currentQ + 1}/5`;
-          $('qText').textContent = QUESTIONS[currentQ].q;
-          qBanner.classList.add('show');
-        } else if (player.grounded && activeGate !== -1 && Math.abs(player.x - player.cpX) > 220) {
-          qBanner.classList.remove('show');
+        // Question blocks (?): bump from below or touch
+        for (const qb of qBlocks) {
+          if (qb.done) continue;
+          const cx = qb.x + qb.w / 2, cy = qb.y + qb.h / 2;
+          if (Math.hypot(player.x - cx, (player.y - 34) - cy) < 42) {
+            openQuestion(qb);
+            break;
+          }
         }
 
-        // HP Pickups
-        pickups.forEach(pk => {
-          if (!pk.taken && Math.hypot(player.x - pk.x, (player.y - 30) - pk.y) < 34) {
-            pk.taken = true;
-            player.hp = Math.min(player.maxHp, player.hp + 30);
-            texts.push({ x: pk.x, y: pk.y - 16, txt: '+30 HP', color: '#86efac', life: 0.9 });
+        // Coins
+        coins.forEach(c => {
+          if (!c.got && Math.hypot(player.x - c.x, (player.y - 30) - c.y) < 30) {
+            c.got = true; score += 25; updateHud();
+            beep(880, 0.07, 'sine', 0.04);
+            texts.push({ x: c.x, y: c.y - 10, txt: '+25', color: '#facc15', life: 0.7 });
           }
         });
 
-        // Out of bounds / Deep fall
-        if (player.y > player.cpY + 340) {
-          player.hp -= 28;
-          if (player.hp <= 0) {
-            returnToMenuWithMsg('HP Habis!', 'Anda kehabisan tenaga ketika mendaki gunung. Kembali ke Main Page.');
-          } else {
-            player.x = player.cpX;
-            player.y = player.cpY - 10;
-            player.vx = 0; player.vy = 0;
-            player.fallStartY = player.y;
-            texts.push({ x: player.x, y: player.y - 76, txt: '-28 HP (Respawn)', color: '#fbbf24', life: 1.0 });
+        // Enemies patrol
+        enemies.forEach(en => {
+          en.x += en.vx * dt;
+          if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
+          if (Math.abs(player.x - en.x) < 24 && Math.abs(player.y - en.y) < 26) {
+            loseLife('Terlanggar halangan bergerak!');
           }
-        }
+        });
 
-        if (player.hp <= 0 && running) {
-          returnToMenuWithMsg('HP Habis!', 'Tenaga habis akibat kecederaan jatuh. Kembali ke Main Page.');
-        }
+        // Fall into pit
+        if (player.y > 540) loseLife('Terjatuh ke dalam gaung!');
 
         for (let i = texts.length - 1; i >= 0; i--) {
-          texts[i].y -= 34 * dt;
-          texts[i].life -= dt;
+          texts[i].y -= 32 * dt; texts[i].life -= dt;
           if (texts[i].life <= 0) texts.splice(i, 1);
         }
 
-        camX += (player.x - W * 0.34 - camX) * 0.08;
-        camY += (player.y - H * 0.62 - camY) * 0.08;
-        updateHud();
+        camX += (player.x - W * 0.34 - camX) * 0.09;
       }
 
-      // Render world
+      // Draw Sky & Parallax Mountains
       const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#09182d');
-      sky.addColorStop(0.58, '#1b4965');
-      sky.addColorStop(1, '#2a6f68');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, H);
+      sky.addColorStop(0, '#0f2f5f'); sky.addColorStop(0.65, '#2563eb'); sky.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-      // Distant mountains parallax
-      ctx.fillStyle = 'rgba(15, 32, 52, 0.55)';
-      ctx.beginPath();
-      ctx.moveTo(0, H);
-      for (let mx = -120; mx <= W + 240; mx += 180) {
-        const px = mx - (camX * 0.12) % 180;
-        ctx.lineTo(px + 90, H * 0.38);
-        ctx.lineTo(px + 180, H * 0.72);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (let i = 0; i < 6; i++) {
+        const cx = ((i * 290 - camX * 0.15) % (W + 300) + (W + 300)) % (W + 300) - 120;
+        const cy = 65 + (i % 3) * 48;
+        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 8, 30, 0, Math.PI * 2); ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      ctx.fill();
 
       ctx.save();
-      ctx.translate(-camX, -camY);
+      ctx.translate(-camX, Math.max(-40, H - 485));
 
       platforms.forEach(pl => {
-        if (pl.type === 'wood' || pl.type === 'moving') {
-          ctx.fillStyle = '#92400e';
-          ctx.strokeStyle = '#451a03';
-        } else if (pl.type === 'cp') {
-          ctx.fillStyle = '#0284c7';
-          ctx.strokeStyle = '#bae6fd';
-        } else if (pl.type === 'q_ok' || pl.type === 'q_bad') {
-          ctx.fillStyle = '#1e293b';
-          ctx.strokeStyle = '#38bdf8';
-        } else if (pl.type === 'summit') {
-          ctx.fillStyle = '#15803d';
-          ctx.strokeStyle = '#fde047';
+        if (pl.type === 'ground' || pl.type === 'finish') {
+          ctx.fillStyle = '#16a34a'; ctx.fillRect(pl.x, pl.y, pl.w, 16);
+          ctx.fillStyle = '#92400e'; ctx.fillRect(pl.x, pl.y + 16, pl.w, pl.h - 16);
+        } else if (pl.type === 'moving') {
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 6); ctx.fill(); ctx.stroke();
         } else {
-          ctx.fillStyle = '#334155';
-          ctx.strokeStyle = '#94a3b8';
+          ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
+          ctx.fillRect(pl.x, pl.y, pl.w, pl.h); ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
         }
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        if (pl.label) {
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = '700 11px Outfit, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(pl.label, pl.x + pl.w / 2, pl.y + 17);
-        }
-        if (pl.type === 'summit') {
+        if (pl.type === 'finish') {
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(finishX, pl.y - 110, 6, 110);
           ctx.fillStyle = '#facc15';
-          ctx.fillRect(summitX, pl.y - 78, 5, 78);
-          ctx.beginPath();
-          ctx.moveTo(summitX + 5, pl.y - 76);
-          ctx.lineTo(summitX + 52, pl.y - 60);
-          ctx.lineTo(summitX + 5, pl.y - 44);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(finishX + 6, pl.y - 108); ctx.lineTo(finishX + 62, pl.y - 88); ctx.lineTo(finishX + 6, pl.y - 68); ctx.closePath(); ctx.fill();
         }
       });
 
-      pickups.forEach(pk => {
-        if (pk.taken) return;
-        const bob = Math.sin(performance.now() * 0.005) * 4;
-        ctx.fillStyle = '#22c55e';
-        ctx.beginPath();
-        ctx.arc(pk.x, pk.y + bob, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.font = '700 13px Outfit, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('+', pk.x, pk.y + bob + 4.5);
+      qBlocks.forEach(qb => {
+        ctx.fillStyle = qb.done ? '#475569' : '#facc15';
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(qb.x, qb.y, qb.w, qb.h, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = qb.done ? '#cbd5e1' : '#0b0b0d';
+        ctx.font = '700 24px Fredoka, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(qb.done ? '✓' : '?', qb.x + qb.w / 2, qb.y + 31);
       });
 
-      drawAvatar(ctx, player.x, player.y, player.facing, player.animT, Math.abs(player.vx) > 25 && player.grounded, 0.92);
+      coins.forEach(c => {
+        if (c.got) return;
+        const bob = Math.sin(worldClock * 5 + c.x) * 4;
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(c.x, c.y + bob, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
 
-      // Name tag above avatar
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 12px Fredoka, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(profile.name, player.x, player.y - 80);
+      enemies.forEach(en => {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(en.x, en.y - 14, 14, Math.PI, 0); ctx.lineTo(en.x + 14, en.y); ctx.lineTo(en.x - 14, en.y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(en.x - 6, en.y - 14, 4, 4); ctx.fillRect(en.x + 2, en.y - 14, 4, 4);
+      });
+
+      drawHero(ctx, player.x, player.y, player.facing, player.animT, Math.abs(player.vx) > 20 && player.grounded, 0.96, profile, player.invuln);
+
+      ctx.fillStyle = '#f8fafc'; ctx.font = '700 12px Fredoka, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(profile.name, player.x, player.y - 78);
 
       texts.forEach(t => {
-        ctx.globalAlpha = Math.max(0, t.life);
-        ctx.fillStyle = t.color;
-        ctx.font = '700 14px Fredoka, sans-serif';
-        ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.max(0, t.life); ctx.fillStyle = t.color;
+        ctx.font = '700 15px Fredoka, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(t.txt, t.x, t.y);
       });
       ctx.globalAlpha = 1;
@@ -938,8 +1041,9 @@
     }
 
     $('startBtn').onclick = startGame;
-    $('menuBtn').onclick = backToMenu;
-    $('ovBtn').onclick = backToMenu;
+    $('retryBtn').onclick = startGame;
+    $('ovMenuBtn').onclick = backToMenu;
+    $('backTopBtn').onclick = backToMenu;
   </script>
 </body>
 </html>
