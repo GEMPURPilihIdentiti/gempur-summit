@@ -1,1049 +1,269 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GEMPUR SUMMIT // Super Integrity Run</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0c1726;
-      --panel: rgba(11, 20, 36, 0.86);
-      --line: rgba(255, 255, 255, 0.16);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --yellow: #facc15;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --bad: #ef4444;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Outfit', system-ui, sans-serif;
-      color: var(--text);
-      background: #0b1930;
-    }
-    #menuBgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
-
-    .app {
-      position: relative;
-      z-index: 1;
-      height: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      padding: 0.65rem;
-      gap: 0.5rem;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .brand-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--yellow);
-      color: #0b0b0d;
-      padding: 0.34rem 0.85rem;
-      border-radius: 999px;
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 700;
-      font-size: 0.82rem;
-      letter-spacing: 0.04em;
-      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.3);
-    }
-    .top-actions { display: flex; gap: 0.45rem; }
-    .ghost-btn {
-      background: var(--panel);
-      backdrop-filter: blur(10px);
-      border: 1.5px solid var(--line);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 0.42rem 0.82rem;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .ghost-btn:hover { border-color: var(--yellow); color: var(--yellow); }
-
-    /* MAIN PAGE */
-    .menu-screen {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 1.05fr;
-      gap: 1rem;
-      align-items: center;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 0.25rem 0;
-    }
-    .menu-left h1 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
-      line-height: 1.02;
-      text-shadow: 0 6px 24px rgba(0,0,0,0.65);
-      margin-bottom: 0.4rem;
-    }
-    .menu-left h1 span { color: var(--yellow); }
-    .menu-left p { color: #e2e8f0; font-size: 0.94rem; margin-bottom: 0.85rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-
-    .preview-box {
-      position: relative;
-      height: 270px;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 2px solid rgba(250,204,21,0.45);
-      background: radial-gradient(circle at 50% 25%, rgba(56,189,248,0.28), rgba(9,18,34,0.88) 78%);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-    }
-    #avatarCanvas { width: 100%; height: 100%; display: block; }
-    .preview-name {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(7, 13, 24, 0.82);
-      border: 1.5px solid var(--yellow);
-      color: var(--yellow);
-      padding: 0.24rem 0.9rem;
-      border-radius: 999px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .custom-card {
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      border: 1.5px solid var(--line);
-      border-radius: 22px;
-      padding: 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
-    }
-    .field label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--yellow);
-      margin-bottom: 0.35rem;
-    }
-    .text-in {
-      width: 100%;
-      padding: 0.72rem 0.9rem;
-      border-radius: 12px;
-      border: 1.5px solid var(--line);
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 700;
-    }
-    .swatches { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .sw {
-      width: 34px; height: 34px;
-      border-radius: 10px;
-      border: 2.5px solid rgba(255,255,255,0.22);
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-    .sw.active { border-color: #fff; transform: scale(1.12); }
-
-    .acc-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
-    .acc-btn {
-      flex: 1;
-      min-width: 88px;
-      padding: 0.55rem 0.7rem;
-      border-radius: 11px;
-      border: 1.5px solid var(--line);
-      background: rgba(255,255,255,0.06);
-      color: var(--text);
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-    .acc-btn.active { background: var(--yellow); color: #0b0b0d; border-color: var(--yellow); font-weight: 700; }
-
-    .play-btn {
-      width: 100%;
-      padding: 0.92rem 1.2rem;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #facc15, #4ade80);
-      color: #06121b;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.32);
-    }
-    .play-btn:hover { transform: translateY(-2px); }
-    .hint { font-size: 0.78rem; color: #cbd5e1; line-height: 1.38; }
-
-    /* GAME SCREEN */
-    .game-screen {
-      flex: 1;
-      display: none;
-      flex-direction: column;
-      gap: 0.45rem;
-      min-height: 0;
-    }
-    .hud {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 0.5rem;
-      align-items: center;
-      background: var(--panel);
-      border: 1.5px solid var(--line);
-      border-radius: 14px;
-      padding: 0.45rem 0.75rem;
-    }
-    .hearts {
-      font-size: 1.25rem;
-      letter-spacing: 3px;
-      color: #fb7185;
-      font-family: 'Fredoka', sans-serif;
-    }
-    .mid-hud {
-      text-align: center;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.88rem;
-      color: var(--yellow);
-    }
-    .right-hud { display: flex; justify-content: flex-end; align-items: center; gap: 0.45rem; font-family: 'Fredoka', sans-serif; font-size: 0.86rem; }
-
-    .stage-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 2px solid rgba(250,204,21,0.35);
-      background: #0d2238;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-    }
-    #gameCanvas { width: 100%; height: 100%; display: block; }
-
-    /* QUESTION MODAL */
-    .q-modal {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 12, 24, 0.86);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 15;
-    }
-    .q-modal.show { display: flex; }
-    .q-card {
-      width: 100%;
-      max-width: 580px;
-      background: #111c30;
-      border: 2px solid var(--yellow);
-      border-radius: 18px;
-      padding: 1.25rem;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-    }
-    .q-tag {
-      display: inline-block;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      background: var(--yellow);
-      color: #0b0b0d;
-      padding: 0.2rem 0.65rem;
-      border-radius: 999px;
-      margin-bottom: 0.5rem;
-    }
-    .q-card h3 { font-size: 1.04rem; line-height: 1.38; margin-bottom: 0.85rem; }
-    .q-opts { display: grid; gap: 0.5rem; }
-    .q-btn {
-      width: 100%;
-      text-align: left;
-      padding: 0.75rem 0.9rem;
-      border-radius: 12px;
-      border: 1.5px solid var(--line);
-      background: rgba(255,255,255,0.06);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .q-btn:hover { border-color: var(--yellow); }
-    .q-btn.ok { background: rgba(34,197,94,0.24); border-color: var(--ok); }
-    .q-btn.bad { background: rgba(239,68,68,0.24); border-color: var(--bad); }
-    .q-feedback {
-      margin-top: 0.75rem;
-      font-size: 0.86rem;
-      color: #e2e8f0;
-      background: rgba(255,255,255,0.06);
-      border-left: 4px solid var(--yellow);
-      padding: 0.6rem 0.8rem;
-      border-radius: 8px;
-      display: none;
-    }
-    .q-feedback.show { display: block; }
-
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(7, 13, 24, 0.86);
-      backdrop-filter: blur(8px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 0.7rem;
-      padding: 1rem;
-      z-index: 20;
-    }
-    .overlay.show { display: flex; }
-    .overlay h2 { font-family: 'Fredoka', sans-serif; font-size: 2.2rem; color: var(--yellow); }
-    .overlay p { color: #e2e8f0; max-width: 440px; font-size: 0.96rem; }
-    .ov-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
-
-    .controls {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      user-select: none;
-      gap: 0.5rem;
-    }
-    .pad { display: flex; gap: 0.5rem; }
-    .tbtn {
-      width: 62px; height: 62px;
-      border-radius: 18px;
-      background: var(--panel);
-      border: 2px solid var(--line);
-      color: var(--text);
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-    .tbtn.jump { width: 90px; background: rgba(250,204,21,0.22); border-color: var(--yellow); color: var(--yellow); }
-
-    @media (max-width: 900px) {
-      .menu-screen { grid-template-columns: 1fr; align-items: start; }
-      .preview-box { height: 210px; }
-      .controls { display: flex; }
-    }
-    @media (hover: none) and (pointer: coarse) {
-      .controls { display: flex; }
-    }
-  </style>
-</head>
-<body>
-  <canvas id="menuBgCanvas"></canvas>
-
-  <div class="app">
-    <div class="topbar">
-      <div class="brand-pill">GEMPUR SUMMIT · 3 NYAWA</div>
-      <div class="top-actions">
-        <button class="ghost-btn" id="soundBtn" type="button">SFX: ON</button>
-        <button class="ghost-btn" id="backTopBtn" type="button" style="display:none;">← Backpage</button>
-      </div>
-    </div>
-
-    <!-- MAIN PAGE -->
-    <section class="menu-screen" id="menuScreen">
-      <div class="menu-left">
-        <h1>Super <span>GEMPUR</span> Run</h1>
-        <p>Gaya platformer klasik yang lebih mencabar! Lompat blok halangan, elak musuh bergerak, kumpul syiling, dan jawab <strong>5 soalan GEMPUR Challenge 2.0</strong> untuk sampai ke Bendera Puncak.</p>
-        <div class="preview-box">
-          <div class="preview-name" id="previewName">Pendaki</div>
-          <canvas id="avatarCanvas"></canvas>
-        </div>
-      </div>
-
-      <div class="custom-card">
-        <div class="field">
-          <label for="playerName">Nama Watak</label>
-          <input class="text-in" id="playerName" maxlength="16" placeholder="Masukkan nama..." />
-        </div>
-
-        <div class="field">
-          <label>Warna Baju</label>
-          <div class="swatches" id="shirtSwatches"></div>
-        </div>
-
-        <div class="field">
-          <label>Warna Topi</label>
-          <div class="swatches" id="hatSwatches"></div>
-        </div>
-
-        <div class="field">
-          <label>Aksesori</label>
-          <div class="acc-row" id="accRow">
-            <button type="button" class="acc-btn" data-acc="none">Tiada</button>
-            <button type="button" class="acc-btn active" data-acc="scarf">Scarf</button>
-            <button type="button" class="acc-btn" data-acc="bag">Beg Galas</button>
-          </div>
-        </div>
-
-        <button class="play-btn" id="startBtn" type="button">Mula Cabaran (3 ♥)</button>
-        <div class="hint">
-          Laptop: <strong>A/D</strong> atau <strong>←/→</strong> gerak · <strong>Space/W/↑</strong> lompat<br>
-          Controller: Stick/D-pad + <strong>A / Cross</strong> · iPad/Tablet/Phone: butang sentuh bawah
-        </div>
-      </div>
-    </section>
-
-    <!-- GAME SCREEN -->
-    <section class="game-screen" id="gameScreen">
-      <div class="hud">
-        <div class="hearts" id="heartsTxt">♥♥♥</div>
-        <div class="mid-hud" id="stageTxt">Kuiz 0/5</div>
-        <div class="right-hud">
-          <span id="coinTxt">Syiling: 0</span>
-        </div>
-      </div>
-
-      <div class="stage-wrap">
-        <canvas id="gameCanvas"></canvas>
-
-        <!-- Quiz Modal -->
-        <div class="q-modal" id="qModal">
-          <div class="q-card">
-            <span class="q-tag" id="qTag">GEMPUR CHALLENGE 2.0 · 1/5</span>
-            <h3 id="qText"></h3>
-            <div class="q-opts" id="qOpts"></div>
-            <div class="q-feedback" id="qFeedback"></div>
-          </div>
-        </div>
-
-        <!-- Win / Game Over Overlay -->
-        <div class="overlay" id="overlay">
-          <h2 id="ovTitle">Tamat</h2>
-          <p id="ovSub"></p>
-          <div class="ov-actions">
-            <button class="play-btn" style="width:auto;padding:0.75rem 1.4rem;" id="retryBtn" type="button">Main Semula</button>
-            <button class="ghost-btn" id="ovMenuBtn" type="button">Kembali ke Main Page</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="pad">
-          <button class="tbtn" data-act="left" type="button">◀</button>
-          <button class="tbtn" data-act="right" type="button">▶</button>
-        </div>
-        <div class="pad">
-          <button class="tbtn jump" data-act="jump" type="button">LOMPAT</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const SHIRTS = ['#ef4444', '#38bdf8', '#22c55e', '#facc15', '#a78bfa', '#f97316'];
-    const HATS   = ['#dc2626', '#1e293b', '#0ea5e9', '#10b981', '#eab308', '#ec4899'];
-
-    const QUESTIONS = [
-      {
-        q: 'Kamu menjumpai sebuah dompet di dalam kelas tanpa mengetahui pemiliknya. Apakah tindakan paling wajar?',
-        opts: [
-          'A. Menyimpan dompet tersebut.',
-          'B. Menyerahkannya kepada guru.',
-          'C. Mengambil wang di dalamnya.',
-          'D. Meninggalkannya di tempat asal.'
-        ],
-        ans: 1,
-        why: 'Menyerahkan barang yang dijumpai kepada guru membantu memastikan barang tersebut dapat dikembalikan kepada pemiliknya.'
-      },
-      {
-        q: 'Kamu melihat seorang individu yang tidak dikenali cuba memasuki bilik stor sekolah tanpa kebenaran. Apakah tindakan terbaik?',
-        opts: [
-          'A. Mengikut individu tersebut.',
-          'B. Menegurnya secara agresif.',
-          'C. Segera memaklumkan kepada guru.',
-          'D. Menyebarkan gambar individu itu.'
-        ],
-        ans: 2,
-        why: 'Memaklumkan perkara mencurigakan kepada guru membolehkan pihak sekolah menjalankan pemeriksaan dan mengambil tindakan sewajarnya.'
-      },
-      {
-        q: 'Mengapakah murid perlu melaporkan aktiviti mencurigakan di sekolah?',
-        opts: [
-          'A. Untuk menghukum individu sendiri.',
-          'B. Untuk mengelakkan penyebaran khabar angin.',
-          'C. Untuk mendapatkan perhatian rakan.',
-          'D. Untuk membolehkan tindakan pencegahan diambil.'
-        ],
-        ans: 3,
-        why: 'Laporan awal membantu pihak sekolah mengambil langkah pencegahan sebelum perkara lebih buruk berlaku.'
-      },
-      {
-        q: 'Rakan kamu mengajak kamu mengambil barang milik murid lain tanpa kebenaran. Apakah tindakan yang menunjukkan integriti?',
-        opts: [
-          'A. Menolak ajakan tersebut.',
-          'B. Mengikut ajakan kerana takut.',
-          'C. Membantu menyembunyikan barang.',
-          'D. Mendiamkan diri dan membiarkan kejadian.'
-        ],
-        ans: 0,
-        why: 'Menolak ajakan mencuri menunjukkan keberanian dan integriti diri.'
-      },
-      {
-        q: 'Apakah maklumat yang paling penting untuk dimasukkan dalam laporan kejadian mencurigakan?',
-        opts: [
-          'A. Pendapat tentang personaliti individu.',
-          'B. Maklumat kejadian, lokasi dan masa.',
-          'C. Cerita yang didengar daripada ramai orang.',
-          'D. Andaian tentang niat individu.'
-        ],
-        ans: 1,
-        why: 'Fakta tepat seperti apa yang berlaku, lokasi, dan masa memudahkan tindakan susulan.'
-      }
-    ];
-
-    const STORE_KEY = 'gempur_summit_mario_v2';
-    const profile = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
-      name: 'Pendaki', shirt: SHIRTS[0], hat: HATS[0], acc: 'scarf'
-    };
-
-    const $ = id => document.getElementById(id);
-    const menuScreen = $('menuScreen'), gameScreen = $('gameScreen');
-    const backTopBtn = $('backTopBtn'), overlay = $('overlay'), qModal = $('qModal');
-    const bgCanvas = $('menuBgCanvas'), bgCtx = bgCanvas.getContext('2d');
-    const avCanvas = $('avatarCanvas'), avCtx = avCanvas.getContext('2d');
-    const gCanvas = $('gameCanvas'), ctx = gCanvas.getContext('2d');
-
-    let soundOn = true, audioCtx = null;
-    function beep(freq, dur, type = 'triangle', vol = 0.06) {
-      if (!soundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(vol, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
-      } catch (e) {}
-    }
-    $('soundBtn').onclick = () => {
-      soundOn = !soundOn;
-      $('soundBtn').textContent = 'SFX: ' + (soundOn ? 'ON' : 'OFF');
-    };
-
-    function saveProfile() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(profile));
-      $('previewName').textContent = profile.name || 'Pendaki';
-    }
-
-    function buildSwatches(id, list, key) {
-      const box = $(id); box.innerHTML = '';
-      list.forEach(c => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sw' + (profile[key] === c ? ' active' : '');
-        b.style.background = c;
-        b.onclick = () => {
-          profile[key] = c;
-          box.querySelectorAll('.sw').forEach(x => x.classList.remove('active'));
-          b.classList.add('active');
-          saveProfile(); beep(520, 0.05, 'sine', 0.04);
-        };
-        box.appendChild(b);
-      });
-    }
-
-    $('playerName').value = profile.name;
-    $('playerName').addEventListener('input', e => {
-      profile.name = e.target.value.trim() || 'Pendaki';
-      saveProfile();
-    });
-    buildSwatches('shirtSwatches', SHIRTS, 'shirt');
-    buildSwatches('hatSwatches', HATS, 'hat');
-    document.querySelectorAll('#accRow .acc-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.acc === profile.acc);
-      btn.onclick = () => {
-        profile.acc = btn.dataset.acc;
-        document.querySelectorAll('#accRow .acc-btn').forEach(x => x.classList.remove('active'));
-        btn.classList.add('active');
-        saveProfile(); beep(600, 0.05, 'sine', 0.04);
-      };
-    });
-    saveProfile();
-
-    // Interactive Retro Character Renderer (Mario / POW inspired)
-    function drawHero(c, x, y, facing, t, walking, scale = 1, p = profile, invuln = 0) {
-      c.save();
-      c.translate(x, y);
-      if (invuln > 0 && Math.floor(invuln * 16) % 2 === 0) c.globalAlpha = 0.45;
-      c.scale(facing * scale, scale);
-      const swing = walking ? Math.sin(t * 14) * 9 : 0;
-      const bob = walking ? Math.abs(Math.cos(t * 14)) * 3 : Math.sin(t * 3) * 1.2;
-
-      c.fillStyle = 'rgba(0,0,0,0.32)';
-      c.beginPath(); c.ellipse(0, 2, 16, 4.5, 0, 0, Math.PI * 2); c.fill();
-
-      if (p.acc === 'bag') {
-        c.fillStyle = '#475569';
-        c.beginPath(); c.roundRect(-19, -42 - bob, 10, 22, 4); c.fill();
-      }
-
-      // Boots / legs
-      c.fillStyle = '#451a03';
-      c.fillRect(-10 - swing * 0.4, -10 - bob, 10, 10);
-      c.fillRect(1 + swing * 0.4, -10 - bob, 10, 10);
-      c.fillStyle = '#1d4ed8';
-      c.fillRect(-9 - swing * 0.35, -24 - bob, 8, 15);
-      c.fillRect(1 + swing * 0.35, -24 - bob, 8, 15);
-
-      // Shirt torso
-      c.fillStyle = p.shirt;
-      c.beginPath(); c.roundRect(-12, -44 - bob, 24, 22, 5); c.fill();
-
-      if (p.acc === 'scarf') {
-        c.fillStyle = '#facc15';
-        c.fillRect(-13, -45 - bob, 26, 6);
-        c.fillRect(-17, -40 - bob, 7, 12);
-      }
-
-      // Head
-      c.fillStyle = '#fed7aa';
-      c.beginPath(); c.roundRect(-11, -66 - bob, 22, 22, 7); c.fill();
-      c.fillStyle = '#0f172a';
-      c.fillRect(3, -58 - bob, 3.5, 4.5);
-
-      // Cap
-      c.fillStyle = p.hat;
-      c.beginPath(); c.roundRect(-12, -73 - bob, 24, 10, 4); c.fill();
-      c.fillRect(2, -67 - bob, 14, 4);
-      c.restore();
-    }
-
-    // Animated Menu Background (Interactive Clouds & Parallax Hills)
-    let pointerX = 0, menuClock = 0;
-    window.addEventListener('pointermove', e => {
-      pointerX = (e.clientX / window.innerWidth - 0.5) * 40;
-    });
-    function drawMenuBg() {
-      menuClock += 0.016;
-      bgCanvas.width = window.innerWidth;
-      bgCanvas.height = window.innerHeight;
-      const w = bgCanvas.width, h = bgCanvas.height;
-
-      const sky = bgCtx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, '#0f2f5f');
-      sky.addColorStop(0.55, '#1d5ea8');
-      sky.addColorStop(1, '#38bdf8');
-      bgCtx.fillStyle = sky;
-      bgCtx.fillRect(0, 0, w, h);
-
-      // Moving clouds
-      bgCtx.fillStyle = 'rgba(255,255,255,0.28)';
-      for (let i = 0; i < 6; i++) {
-        const cx = ((i * 260 + menuClock * (14 + i * 2) - pointerX * 0.4) % (w + 260)) - 120;
-        const cy = 70 + (i % 3) * 62;
-        bgCtx.beginPath();
-        bgCtx.arc(cx, cy, 28, 0, Math.PI * 2);
-        bgCtx.arc(cx + 26, cy - 10, 34, 0, Math.PI * 2);
-        bgCtx.arc(cx + 58, cy, 26, 0, Math.PI * 2);
-        bgCtx.fill();
-      }
-
-      // Parallax hills
-      bgCtx.fillStyle = '#15803d';
-      bgCtx.beginPath();
-      bgCtx.moveTo(0, h);
-      for (let x = -100; x <= w + 200; x += 220) {
-        bgCtx.quadraticCurveTo(x + 110 - pointerX * 0.7, h - 190, x + 220 - pointerX * 0.7, h - 45);
-      }
-      bgCtx.lineTo(w, h);
-      bgCtx.fill();
-
-      bgCtx.fillStyle = '#14532d';
-      bgCtx.fillRect(0, h - 45, w, 45);
-
-      if (menuScreen.style.display !== 'none') {
-        const r = avCanvas.parentElement.getBoundingClientRect();
-        avCanvas.width = Math.max(200, r.width);
-        avCanvas.height = Math.max(150, r.height);
-        avCtx.clearRect(0, 0, avCanvas.width, avCanvas.height);
-        avCtx.fillStyle = '#b45309';
-        avCtx.fillRect(avCanvas.width / 2 - 70, avCanvas.height - 34, 140, 18);
-        drawHero(avCtx, avCanvas.width / 2, avCanvas.height - 34, 1, menuClock, true, 1.5);
-      }
-      requestAnimationFrame(drawMenuBg);
-    }
-    requestAnimationFrame(drawMenuBg);
-
-    // Controls (Keyboard + Touch + Gamepad)
-    const inp = { left: false, right: false, jump: false };
-    window.addEventListener('keydown', e => {
-      const k = e.key.toLowerCase();
-      if (k === 'a' || e.key === 'ArrowLeft') inp.left = true;
-      if (k === 'd' || e.key === 'ArrowRight') inp.right = true;
-      if (k === 'w' || e.key === 'ArrowUp' || e.code === 'Space') inp.jump = true;
-    });
-    window.addEventListener('keyup', e => {
-      const k = e.key.toLowerCase();
-      if (k === 'a' || e.key === 'ArrowLeft') inp.left = false;
-      if (k === 'd' || e.key === 'ArrowRight') inp.right = false;
-      if (k === 'w' || e.key === 'ArrowUp' || e.code === 'Space') inp.jump = false;
-    });
-    document.querySelectorAll('.tbtn').forEach(b => {
-      const act = b.dataset.act;
-      const on = e => { e.preventDefault(); inp[act] = true; };
-      const off = e => { e.preventDefault(); inp[act] = false; };
-      b.addEventListener('pointerdown', on);
-      b.addEventListener('pointerup', off);
-      b.addEventListener('pointercancel', off);
-      b.addEventListener('pointerleave', off);
-    });
-
-    function pollPad() {
-      const gp = (navigator.getGamepads && navigator.getGamepads()[0]) || null;
-      if (!gp) return;
-      const lx = gp.axes[0] || 0;
-      if (lx < -0.35 || (gp.buttons[14] && gp.buttons[14].pressed)) inp.left = true;
-      else if (lx > 0.35 || (gp.buttons[15] && gp.buttons[15].pressed)) inp.right = true;
-      else { inp.left = false; inp.right = false; }
-      if (gp.buttons[0] && gp.buttons[0].pressed) inp.jump = true;
-    }
-
-    // World State
-    let platforms = [], enemies = [], coins = [], qBlocks = [], texts = [];
-    let player, camX = 0, running = false, paused = false, raf = null, lastTime = 0;
-    let lives = 3, score = 0, qDone = 0, finishX = 0, worldClock = 0;
-
-    function buildLevel() {
-      platforms = []; enemies = []; coins = []; qBlocks = []; texts = [];
-      lives = 3; score = 0; qDone = 0;
-
-      const groundY = 400;
-      let x = -40;
-      // Starting solid ground
-      platforms.push({ x, y: groundY, w: 320, h: 90, type: 'ground' });
-      x += 340;
-
-      QUESTIONS.forEach((item, idx) => {
-        // Section 1: stepping bricks + moving bridge (harder Super Mario style)
-        platforms.push({ x: x + 20, y: groundY - 40, w: 110, h: 24, type: 'brick' });
-        coins.push({ x: x + 75, y: groundY - 76, got: false });
-
-        const mvX = x + 170;
-        platforms.push({
-          x: mvX, y: groundY - 75, w: 120, h: 22, type: 'moving',
-          baseX: mvX, amp: 38, t: idx * 1.1
-        });
-        coins.push({ x: mvX + 60, y: groundY - 115, got: false });
-
-        x += 340;
-
-        // Section 2: main ledge with patrolling enemy + Question Block (?)
-        const ledgeW = 340;
-        platforms.push({ x, y: groundY, w: ledgeW, h: 90, type: 'ground', cp: true });
-        enemies.push({
-          x: x + 110, y: groundY, minX: x + 40, maxX: x + ledgeW - 40,
-          vx: (idx % 2 === 0 ? 1 : -1) * (88 + idx * 12)
-        });
-        qBlocks.push({
-          x: x + ledgeW / 2 - 22, y: groundY - 108, w: 44, h: 44,
-          idx, done: false
-        });
-        coins.push({ x: x + 65, y: groundY - 42, got: false });
-        coins.push({ x: x + ledgeW - 65, y: groundY - 42, got: false });
-
-        x += ledgeW + 95;
-      });
-
-      // Final Flag / Finish Summit
-      finishX = x + 150;
-      platforms.push({ x, y: groundY - 24, w: 320, h: 114, type: 'finish' });
-
-      player = {
-        x: 70, y: groundY, vx: 0, vy: 0, facing: 1,
-        grounded: false, cpX: 70, cpY: groundY, invuln: 0, animT: 0
-      };
-      camX = 0;
-      updateHud();
-    }
-
-    function updateHud() {
-      $('heartsTxt').textContent = '♥'.repeat(lives) + '♡'.repeat(Math.max(0, 3 - lives));
-      $('stageTxt').textContent = `Kuiz ${qDone}/5`;
-      $('coinTxt').textContent = `Syiling: ${score}`;
-    }
-
-    function endGame(win, msg) {
-      running = false; paused = false;
-      $('ovTitle').textContent = win ? 'TAHNIAH! PUNCAK DICAPAI' : 'GAME OVER';
-      $('ovSub').textContent = msg;
-      overlay.classList.add('show');
-    }
-
-    function loseLife(reason) {
-      if (player.invuln > 0) return;
-      lives = Math.max(0, lives - 1);
-      player.invuln = 1.6;
-      beep(140, 0.25, 'sawtooth', 0.08);
-      texts.push({ x: player.x, y: player.y - 84, txt: '-1 ♥', color: '#fb7185', life: 1.0 });
-      updateHud();
-      if (lives <= 0) {
-        endGame(false, `${reason} 3 nyawa telah habis. Markah akhir: ${score} syiling.`);
-      } else {
-        player.x = player.cpX;
-        player.y = player.cpY - 12;
-        player.vx = 0; player.vy = 0;
-      }
-    }
-
-    function openQuestion(qb) {
-      paused = true;
-      const item = QUESTIONS[qb.idx];
-      $('qTag').textContent = `GEMPUR CHALLENGE 2.0 · SOALAN ${qb.idx + 1}/5`;
-      $('qText').textContent = item.q;
-      const optsBox = $('qOpts'); optsBox.innerHTML = '';
-      const fb = $('qFeedback'); fb.classList.remove('show'); fb.textContent = '';
-
-      item.opts.forEach((opt, i) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'q-btn'; b.textContent = opt;
-        b.onclick = () => {
-          optsBox.querySelectorAll('button').forEach(x => x.disabled = true);
-          const ok = i === item.ans;
-          b.classList.add(ok ? 'ok' : 'bad');
-          fb.textContent = ok ? `Betul! ${item.why}` : `Kurang tepat (-1 ♥). ${item.why}`;
-          fb.classList.add('show');
-          beep(ok ? 720 : 170, 0.18, 'triangle', 0.08);
-
-          qb.done = true;
-          qDone++;
-          if (ok) score += 100;
-          else lives = Math.max(0, lives - 1);
-          updateHud();
-
-          setTimeout(() => {
-            qModal.classList.remove('show');
-            paused = false;
-            if (lives <= 0) {
-              endGame(false, `3 nyawa habis selepas soalan salah. Markah akhir: ${score} syiling.`);
-            }
-          }, 1500);
-        };
-        optsBox.appendChild(b);
-      });
-      qModal.classList.add('show');
-    }
-
-    function startGame() {
-      saveProfile();
-      menuScreen.style.display = 'none';
-      gameScreen.style.display = 'flex';
-      backTopBtn.style.display = 'inline-block';
-      overlay.classList.remove('show');
-      qModal.classList.remove('show');
-      resize();
-      buildLevel();
-      running = true; paused = false;
-      lastTime = performance.now();
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(loop);
-    }
-
-    function backToMenu() {
-      running = false; paused = false;
-      cancelAnimationFrame(raf);
-      gameScreen.style.display = 'none';
-      menuScreen.style.display = 'grid';
-      backTopBtn.style.display = 'none';
-    }
-
-    let W = 900, H = 480;
-    function resize() {
-      const r = gCanvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(320, r.width); H = Math.max(260, r.height);
-      gCanvas.width = W * dpr; gCanvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-
-    function loop(now) {
-      const dt = Math.min(0.033, (now - lastTime) / 1000);
-      lastTime = now;
-
-      if (running && !paused) {
-        worldClock += dt;
-        pollPad();
-        player.animT += dt;
-        player.invuln = Math.max(0, player.invuln - dt);
-
-        platforms.forEach(pl => {
-          if (pl.type === 'moving') {
-            pl.t += dt * 1.6;
-            pl.x = pl.baseX + Math.sin(pl.t) * pl.amp;
-          }
-        });
-
-        const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
-        if (dir !== 0) { player.facing = dir; player.vx = dir * 285; }
-        else player.vx *= 0.78;
-
-        if (inp.jump && player.grounded) {
-          player.vy = -565;
-          player.grounded = false;
-          inp.jump = false;
-          beep(410, 0.08, 'sine', 0.045);
-        }
-
-        const prevY = player.y;
-        player.vy += 1320 * dt;
-        player.x += player.vx * dt;
-        player.y += player.vy * dt;
-        player.grounded = false;
-
-        for (const pl of platforms) {
-          const hitX = player.x + 12 > pl.x && player.x - 12 < pl.x + pl.w;
-          const hitY = prevY <= pl.y + 10 && player.y >= pl.y && player.vy >= 0;
-          if (hitX && hitY) {
-            player.y = pl.y; player.vy = 0; player.grounded = true;
-            if (pl.cp) { player.cpX = pl.x + 40; player.cpY = pl.y; }
-            if (pl.type === 'finish' && player.x >= finishX - 24) {
-              endGame(true, `${profile.name} berjaya menamatkan cabaran! Kuiz dijawab: ${qDone}/5 · Syiling: ${score} · Baki nyawa: ${lives}/3.`);
-            }
+player.cpY = pl.y; }
+            jumpConsumed = false;
           }
         }
 
-        // Question blocks (?): bump from below or touch
-        for (const qb of qBlocks) {
-          if (qb.done) continue;
-          const cx = qb.x + qb.w / 2, cy = qb.y + qb.h / 2;
-          if (Math.hypot(player.x - cx, (player.y - 34) - cy) < 42) {
-            openQuestion(qb);
-            break;
-          }
-        }
+        if (player.x < 18) player.x = 18;
 
-        // Coins
+        // Collect coins
         coins.forEach(c => {
-          if (!c.got && Math.hypot(player.x - c.x, (player.y - 30) - c.y) < 30) {
-            c.got = true; score += 25; updateHud();
-            beep(880, 0.07, 'sine', 0.04);
-            texts.push({ x: c.x, y: c.y - 10, txt: '+25', color: '#facc15', life: 0.7 });
+          if (!c.got && Math.hypot(player.x - c.x, (player.y - 32) - c.y) < 30) {
+            c.got = true;
+            score += 20;
+            beep(880, 0.07, 'sine', 0.05);
+            texts.push({ x: c.x, y: c.y - 12, txt: '+20', color: '#facc15', life: 0.75 });
+            updateHud();
           }
         });
 
-        // Enemies patrol
+        // Hit Question Blocks (?) from below or touch
+        qBlocks.forEach(qb => {
+          if (qb.done) return;
+          const overlap =
+            player.x + 18 > qb.x &&
+            player.x - 18 < qb.x + qb.w &&
+            player.y > qb.y - 8 &&
+            player.y - 72 < qb.y + qb.h;
+          if (overlap) {
+            openQuestion(qb);
+          }
+        });
+
+        // Enemies movement & collision (stomp from above or lose life)
         enemies.forEach(en => {
           en.x += en.vx * dt;
-          if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
-          if (Math.abs(player.x - en.x) < 24 && Math.abs(player.y - en.y) < 26) {
-            loseLife('Terlanggar halangan bergerak!');
+          if (en.x < en.minX) { en.x = en.minX; en.vx = Math.abs(en.vx); }
+          if (en.x > en.maxX) { en.x = en.maxX; en.vx = -Math.abs(en.vx); }
+
+          const dx = Math.abs(player.x - en.x);
+          const dy = player.y - en.y;
+          if (dx < 26 && dy > -44 && dy < 16) {
+            if (player.vy > 60 && prevY <= en.y - 10) {
+              player.vy = -420;
+              en.x = en.minX - 200;
+              en.vx = 0;
+              score += 50;
+              beep(640, 0.1, 'square', 0.05);
+              texts.push({ x: player.x, y: player.y - 70, txt: '+50', color: '#4ade80', life: 0.8 });
+              updateHud();
+            } else {
+              loseLife('Terkena halangan musuh.');
+            }
           }
         });
 
         // Fall into pit
-        if (player.y > 540) loseLife('Terjatuh ke dalam gaung!');
-
-        for (let i = texts.length - 1; i >= 0; i--) {
-          texts[i].y -= 32 * dt; texts[i].life -= dt;
-          if (texts[i].life <= 0) texts.splice(i, 1);
+        if (player.y > H + 120) {
+          loseLife('Terjatuh ke dalam jurang.');
         }
 
-        camX += (player.x - W * 0.34 - camX) * 0.09;
+        // Finish flag check
+        if (player.x >= finishX - 20) {
+          if (qDone >= QUESTIONS.length) {
+            beep(1046, 0.35, 'triangle', 0.08);
+            endGame(true, `Hebat, ${profile.name}! Semua ${qDone}/${QUESTIONS.length} kuiz selesai dengan ${score} syiling.`);
+          } else {
+            player.x = finishX - 24;
+            player.vx = 0;
+            texts.push({ x: player.x, y: player.y - 95, txt: `Selesaikan kuiz (${qDone}/5)`, color: '#fde047', life: 1.1 });
+          }
+        }
+
+        // Camera follow
+        const targetCam = Math.max(0, player.x - W * 0.34);
+        camX += (targetCam - camX) * Math.min(1, dt * 8);
       }
 
-      // Draw Sky & Parallax Mountains
+      // Draw world
+      ctx.clearRect(0, 0, W, H);
       const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#0f2f5f'); sky.addColorStop(0.65, '#2563eb'); sky.addColorStop(1, '#7dd3fc');
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      for (let i = 0; i < 6; i++) {
-        const cx = ((i * 290 - camX * 0.15) % (W + 300) + (W + 300)) % (W + 300) - 120;
-        const cy = 65 + (i % 3) * 48;
-        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 8, 30, 0, Math.PI * 2); ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2); ctx.fill();
-      }
+      sky.addColorStop(0, '#0f2f5f');
+      sky.addColorStop(0.65, '#1d5ea8');
+      sky.addColorStop(1, '#38bdf8');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
 
       ctx.save();
-      ctx.translate(-camX, Math.max(-40, H - 485));
+      ctx.translate(-camX, 0);
 
+      // Platforms
       platforms.forEach(pl => {
-        if (pl.type === 'ground' || pl.type === 'finish') {
-          ctx.fillStyle = '#16a34a'; ctx.fillRect(pl.x, pl.y, pl.w, 16);
-          ctx.fillStyle = '#92400e'; ctx.fillRect(pl.x, pl.y + 16, pl.w, pl.h - 16);
+        if (pl.type === 'ground') {
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(pl.x, pl.y, pl.w, 12);
+        } else if (pl.type === 'brick') {
+          ctx.fillStyle = '#b45309';
+          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
         } else if (pl.type === 'moving') {
-          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 6); ctx.fill(); ctx.stroke();
-        } else {
-          ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
-          ctx.fillRect(pl.x, pl.y, pl.w, pl.h); ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-        }
-        if (pl.type === 'finish') {
-          ctx.fillStyle = '#f8fafc'; ctx.fillRect(finishX, pl.y - 110, 6, 110);
           ctx.fillStyle = '#facc15';
-          ctx.beginPath(); ctx.moveTo(finishX + 6, pl.y - 108); ctx.lineTo(finishX + 62, pl.y - 88); ctx.lineTo(finishX + 6, pl.y - 68); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 8);
+          ctx.fill();
+        } else if (pl.type === 'finish') {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(finishX, pl.y - 160, 8, 160);
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.moveTo(finishX + 8, pl.y - 160);
+          ctx.lineTo(finishX + 74, pl.y - 134);
+          ctx.lineTo(finishX + 8, pl.y - 108);
+          ctx.closePath();
+          ctx.fill();
         }
       });
 
-      qBlocks.forEach(qb => {
-        ctx.fillStyle = qb.done ? '#475569' : '#facc15';
-        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(qb.x, qb.y, qb.w, qb.h, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = qb.done ? '#cbd5e1' : '#0b0b0d';
-        ctx.font = '700 24px Fredoka, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(qb.done ? '✓' : '?', qb.x + qb.w / 2, qb.y + 31);
-      });
-
+      // Coins
       coins.forEach(c => {
         if (c.got) return;
-        const bob = Math.sin(worldClock * 5 + c.x) * 4;
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(c.x, c.y + bob, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       });
 
+      // Question blocks (?)
+      qBlocks.forEach(qb => {
+        ctx.fillStyle = qb.done ? '#475569' : '#facc15';
+        ctx.beginPath();
+        ctx.roundRect(qb.x, qb.y, qb.w, qb.h, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 24px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(qb.done ? '✓' : '?', qb.x + qb.w / 2, qb.y + qb.h / 2 + 1);
+      });
+
+      // Enemies
       enemies.forEach(en => {
+        if (en.vx === 0 && en.x < 0) return;
         ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.arc(en.x, en.y - 14, 14, Math.PI, 0); ctx.lineTo(en.x + 14, en.y); ctx.lineTo(en.x - 14, en.y); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(en.x - 18, en.y - 30, 36, 30, 9);
+        ctx.fill();
         ctx.fillStyle = '#fff';
-        ctx.fillRect(en.x - 6, en.y - 14, 4, 4); ctx.fillRect(en.x + 2, en.y - 14, 4, 4);
+        ctx.fillRect(en.x - 10, en.y - 21, 6, 6);
+        ctx.fillRect(en.x + 4, en.y - 21, 6, 6);
       });
 
-      drawHero(ctx, player.x, player.y, player.facing, player.animT, Math.abs(player.vx) > 20 && player.grounded, 0.96, profile, player.invuln);
+      // Player
+      drawHero(ctx, player.x, player.y, player.facing, player.animT, Math.abs(player.vx) > 25, 1, profile, player.invuln);
 
-      ctx.fillStyle = '#f8fafc'; ctx.font = '700 12px Fredoka, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(profile.name, player.x, player.y - 78);
+      // Floating texts
+      for (let i = texts.length - 1; i >= 0; i--) {
+        const ft = texts[i];
+        ft.life -= dt;
+        ft.y -= 36 * dt;
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillStyle = ft.color;
+        ctx.font = 'bold 16px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.txt, ft.x, ft.y);
+        ctx.globalAlpha = 1;
+        if (ft.life <= 0) texts.splice(i, 1);
+      }
 
-      texts.forEach(t => {
-        ctx.globalAlpha = Math.max(0, t.life); ctx.fillStyle = t.color;
-        ctx.font = '700 15px Fredoka, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(t.txt, t.x, t.y);
-      });
-      ctx.globalAlpha = 1;
       ctx.restore();
-
       raf = requestAnimationFrame(loop);
     }
 
+    // === LOMPAT SEKALI SAHAJA + CONSOLE KUIZ (A->A, B->B, X->C, Y->D) ===
+    let jumpConsumed = false;
+    let prevGpButtons = [];
+
+    function requestSingleJump() {
+      if (!running || paused || !player.grounded || jumpConsumed) return;
+      jumpConsumed = true;
+      inp.jump = true;
+    }
+
+    function answerActiveQuiz(choiceIndex) {
+      if (!qModal.classList.contains('show')) return;
+      const buttons = Array.from(document.querySelectorAll('#qOpts button'));
+      if (!buttons[choiceIndex] || buttons[choiceIndex].disabled) return;
+      buttons[choiceIndex].click();
+    }
+
+    const _origPollPad = pollPad;
+    pollPad = function() {
+      const gp = (navigator.getGamepads && navigator.getGamepads()[0]) || null;
+      if (!gp) return;
+
+      const pressed = (idx) => Boolean(gp.buttons[idx] && gp.buttons[idx].pressed);
+      const justPressed = (idx) => {
+        const now = pressed(idx);
+        const was = Boolean(prevGpButtons[idx]);
+        prevGpButtons[idx] = now;
+        return now && !was;
+      };
+
+      const aJust = justPressed(0);
+      const bJust = justPressed(1);
+      const xJust = justPressed(2);
+      const yJust = justPressed(3);
+
+      if (qModal.classList.contains('show')) {
+        if (aJust) answerActiveQuiz(0);
+        else if (bJust) answerActiveQuiz(1);
+        else if (xJust) answerActiveQuiz(2);
+        else if (yJust) answerActiveQuiz(3);
+        return;
+      }
+
+      if (overlay.classList.contains('show')) {
+        if (aJust) startGame();
+        return;
+      }
+
+      const lx = gp.axes[0] || 0;
+      inp.left = lx < -0.35 || pressed(14);
+      inp.right = lx > 0.35 || pressed(15);
+
+      if (aJust || pressed(12)) {
+        requestSingleJump();
+      }
+    };
+
+    window.addEventListener('keydown', e => {
+      if (qModal.classList.contains('show')) {
+        const k = e.key.toLowerCase();
+        if (k === 'a' || k === '1') answerActiveQuiz(0);
+        else if (k === 'b' || k === '2') answerActiveQuiz(1);
+        else if (k === 'x' || k === '3') answerActiveQuiz(2);
+        else if (k === 'y' || k === '4') answerActiveQuiz(3);
+        return;
+      }
+      if (e.repeat) return;
+      if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        requestSingleJump();
+      }
+    }, { passive: false });
+
+    document.querySelectorAll('.tbtn[data-act="jump"]').forEach(btn => {
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        requestSingleJump();
+      });
+    });
+
     $('startBtn').onclick = startGame;
     $('retryBtn').onclick = startGame;
-    $('ovMenuBtn').onclick = backToMenu;
     $('backTopBtn').onclick = backToMenu;
+    $('ovMenuBtn').onclick = backToMenu;
   </script>
 </body>
 </html>
