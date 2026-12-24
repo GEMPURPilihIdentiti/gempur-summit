@@ -1,4 +1,14 @@
-player.cpY = pl.y; }
+for (const pl of platforms) {
+          const hitX = player.x + 12 > pl.x && player.x - 12 < pl.x + pl.w;
+          const hitY = prevY <= pl.y + 10 && player.y >= pl.y && player.vy >= 0;
+          if (hitX && hitY) {
+            player.y = pl.y;
+            player.vy = 0;
+            player.grounded = true;
+            if (pl.cp) {
+              player.cpX = pl.x + 40;
+              player.cpY = pl.y;
+            }
             jumpConsumed = false;
           }
         }
@@ -18,19 +28,21 @@ player.cpY = pl.y; }
 
         // Hit Question Blocks (?) from below or touch
         qBlocks.forEach(qb => {
-          if (qb.done) return;
+          if (qb.done || qb.opening) return;
           const overlap =
             player.x + 18 > qb.x &&
             player.x - 18 < qb.x + qb.w &&
             player.y > qb.y - 8 &&
             player.y - 72 < qb.y + qb.h;
           if (overlap) {
+            qb.opening = true;
             openQuestion(qb);
           }
         });
 
         // Enemies movement & collision (stomp from above or lose life)
         enemies.forEach(en => {
+          if (en.dead) return;
           en.x += en.vx * dt;
           if (en.x < en.minX) { en.x = en.minX; en.vx = Math.abs(en.vx); }
           if (en.x > en.maxX) { en.x = en.maxX; en.vx = -Math.abs(en.vx); }
@@ -40,7 +52,7 @@ player.cpY = pl.y; }
           if (dx < 26 && dy > -44 && dy < 16) {
             if (player.vy > 60 && prevY <= en.y - 10) {
               player.vy = -420;
-              en.x = en.minX - 200;
+              en.dead = true;
               en.vx = 0;
               score += 50;
               beep(640, 0.1, 'square', 0.05);
@@ -51,219 +63,3 @@ player.cpY = pl.y; }
             }
           }
         });
-
-        // Fall into pit
-        if (player.y > H + 120) {
-          loseLife('Terjatuh ke dalam jurang.');
-        }
-
-        // Finish flag check
-        if (player.x >= finishX - 20) {
-          if (qDone >= QUESTIONS.length) {
-            beep(1046, 0.35, 'triangle', 0.08);
-            endGame(true, `Hebat, ${profile.name}! Semua ${qDone}/${QUESTIONS.length} kuiz selesai dengan ${score} syiling.`);
-          } else {
-            player.x = finishX - 24;
-            player.vx = 0;
-            texts.push({ x: player.x, y: player.y - 95, txt: `Selesaikan kuiz (${qDone}/5)`, color: '#fde047', life: 1.1 });
-          }
-        }
-
-        // Camera follow
-        const targetCam = Math.max(0, player.x - W * 0.34);
-        camX += (targetCam - camX) * Math.min(1, dt * 8);
-      }
-
-      // Draw world
-      ctx.clearRect(0, 0, W, H);
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#0f2f5f');
-      sky.addColorStop(0.65, '#1d5ea8');
-      sky.addColorStop(1, '#38bdf8');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.save();
-      ctx.translate(-camX, 0);
-
-      // Platforms
-      platforms.forEach(pl => {
-        if (pl.type === 'ground') {
-          ctx.fillStyle = '#92400e';
-          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-          ctx.fillStyle = '#22c55e';
-          ctx.fillRect(pl.x, pl.y, pl.w, 12);
-        } else if (pl.type === 'brick') {
-          ctx.fillStyle = '#b45309';
-          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-        } else if (pl.type === 'moving') {
-          ctx.fillStyle = '#facc15';
-          ctx.beginPath();
-          ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 8);
-          ctx.fill();
-        } else if (pl.type === 'finish') {
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-          ctx.fillStyle = '#facc15';
-          ctx.fillRect(finishX, pl.y - 160, 8, 160);
-          ctx.fillStyle = '#22c55e';
-          ctx.beginPath();
-          ctx.moveTo(finishX + 8, pl.y - 160);
-          ctx.lineTo(finishX + 74, pl.y - 134);
-          ctx.lineTo(finishX + 8, pl.y - 108);
-          ctx.closePath();
-          ctx.fill();
-        }
-      });
-
-      // Coins
-      coins.forEach(c => {
-        if (c.got) return;
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-
-      // Question blocks (?)
-      qBlocks.forEach(qb => {
-        ctx.fillStyle = qb.done ? '#475569' : '#facc15';
-        ctx.beginPath();
-        ctx.roundRect(qb.x, qb.y, qb.w, qb.h, 8);
-        ctx.fill();
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 24px Fredoka, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(qb.done ? '✓' : '?', qb.x + qb.w / 2, qb.y + qb.h / 2 + 1);
-      });
-
-      // Enemies
-      enemies.forEach(en => {
-        if (en.vx === 0 && en.x < 0) return;
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.roundRect(en.x - 18, en.y - 30, 36, 30, 9);
-        ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(en.x - 10, en.y - 21, 6, 6);
-        ctx.fillRect(en.x + 4, en.y - 21, 6, 6);
-      });
-
-      // Player
-      drawHero(ctx, player.x, player.y, player.facing, player.animT, Math.abs(player.vx) > 25, 1, profile, player.invuln);
-
-      // Floating texts
-      for (let i = texts.length - 1; i >= 0; i--) {
-        const ft = texts[i];
-        ft.life -= dt;
-        ft.y -= 36 * dt;
-        ctx.globalAlpha = Math.max(0, ft.life);
-        ctx.fillStyle = ft.color;
-        ctx.font = 'bold 16px Fredoka, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(ft.txt, ft.x, ft.y);
-        ctx.globalAlpha = 1;
-        if (ft.life <= 0) texts.splice(i, 1);
-      }
-
-      ctx.restore();
-      raf = requestAnimationFrame(loop);
-    }
-
-    // === LOMPAT SEKALI SAHAJA + CONSOLE KUIZ (A->A, B->B, X->C, Y->D) ===
-    let jumpConsumed = false;
-    let prevGpButtons = [];
-
-    function requestSingleJump() {
-      if (!running || paused || !player.grounded || jumpConsumed) return;
-      jumpConsumed = true;
-      inp.jump = true;
-    }
-
-    function answerActiveQuiz(choiceIndex) {
-      if (!qModal.classList.contains('show')) return;
-      const buttons = Array.from(document.querySelectorAll('#qOpts button'));
-      if (!buttons[choiceIndex] || buttons[choiceIndex].disabled) return;
-      buttons[choiceIndex].click();
-    }
-
-    const _origPollPad = pollPad;
-    pollPad = function() {
-      const gp = (navigator.getGamepads && navigator.getGamepads()[0]) || null;
-      if (!gp) return;
-
-      const pressed = (idx) => Boolean(gp.buttons[idx] && gp.buttons[idx].pressed);
-      const justPressed = (idx) => {
-        const now = pressed(idx);
-        const was = Boolean(prevGpButtons[idx]);
-        prevGpButtons[idx] = now;
-        return now && !was;
-      };
-
-      const aJust = justPressed(0);
-      const bJust = justPressed(1);
-      const xJust = justPressed(2);
-      const yJust = justPressed(3);
-
-      if (qModal.classList.contains('show')) {
-        if (aJust) answerActiveQuiz(0);
-        else if (bJust) answerActiveQuiz(1);
-        else if (xJust) answerActiveQuiz(2);
-        else if (yJust) answerActiveQuiz(3);
-        return;
-      }
-
-      if (overlay.classList.contains('show')) {
-        if (aJust) startGame();
-        return;
-      }
-
-      const lx = gp.axes[0] || 0;
-      inp.left = lx < -0.35 || pressed(14);
-      inp.right = lx > 0.35 || pressed(15);
-
-      if (aJust || pressed(12)) {
-        requestSingleJump();
-      }
-    };
-
-    window.addEventListener('keydown', e => {
-      if (qModal.classList.contains('show')) {
-        const k = e.key.toLowerCase();
-        if (k === 'a' || k === '1') answerActiveQuiz(0);
-        else if (k === 'b' || k === '2') answerActiveQuiz(1);
-        else if (k === 'x' || k === '3') answerActiveQuiz(2);
-        else if (k === 'y' || k === '4') answerActiveQuiz(3);
-        return;
-      }
-      if (e.repeat) return;
-      if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
-        e.preventDefault();
-        requestSingleJump();
-      }
-    }, { passive: false });
-
-    document.querySelectorAll('.tbtn[data-act="jump"]').forEach(btn => {
-      btn.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        requestSingleJump();
-      });
-    });
-
-    $('startBtn').onclick = startGame;
-    $('retryBtn').onclick = startGame;
-    $('backTopBtn').onclick = backToMenu;
-    $('ovMenuBtn').onclick = backToMenu;
-  </script>
-</body>
-</html>
